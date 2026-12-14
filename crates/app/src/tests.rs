@@ -1410,6 +1410,37 @@ fn title_search_offers_message_search_and_opens_the_panel(cx: &mut TestAppContex
 }
 
 #[gpui_kit::test]
+fn escape_in_the_search_field_ends_message_search(cx: &mut TestAppContext) {
+    use gpui_kit::test::TestEventExt;
+    let (window, app) = preview_window(cx);
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        window.within("title-search").click("input-state", cx);
+        window.input("rust", cx);
+        window.render_frame(cx);
+        window.key_down("enter", false, cx);
+    })
+    .expect("search messages");
+    cx.run_until_parked();
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        assert!(window.find("close-search").visible());
+        // Back in the field, Escape ends the search rather than only clearing it.
+        window.within("title-search").click("input-state", cx);
+        window.render_frame(cx);
+        window.key_down("escape", false, cx);
+        window.render_frame(cx);
+    })
+    .expect("escape from the field");
+    cx.run_until_parked();
+    cx.update(|cx| {
+        let app = app.read(cx);
+        assert!(!app.search_open);
+        assert!(!app.spotlight_open);
+    });
+}
+
+#[gpui_kit::test]
 fn search_panel_shows_recent_conversations_and_opens_a_match(cx: &mut TestAppContext) {
     use gpui_kit::test::TestEventExt;
     let (window, app) = preview_window(cx);
@@ -2044,6 +2075,16 @@ fn room_rows_track_the_hovered_row_and_the_one_it_left(cx: &mut TestAppContext) 
         // Only these two rows paint a fill: one fading in, one fading out.
         assert_eq!(app.hovered_room.as_deref(), Some("alex"));
         assert_eq!(app.unhovered_room.as_deref(), Some("notes"));
+    });
+    // Once its fade-out has played, the row it left is forgotten, so
+    // rebuilding that row later cannot play the fade-out again.
+    cx.background_executor
+        .advance_clock(crate::ui::motion::HOVER * 2);
+    cx.run_until_parked();
+    cx.update(|cx| {
+        let app = app.read(cx);
+        assert_eq!(app.hovered_room.as_deref(), Some("alex"));
+        assert_eq!(app.unhovered_room, None);
     });
 }
 
@@ -2850,7 +2891,13 @@ fn the_message_menu_offers_actions_and_asks_before_deleting(cx: &mut TestAppCont
     open_menu(cx);
     cx.update_window(window, |_, window, cx| {
         window.render_frame(cx);
-        for label in ["Add Reaction…", "Copy Text", "Copy Link", "Edit", "Delete…"] {
+        for label in [
+            "Add Reaction…",
+            "Copy Text",
+            "Copy Message Link",
+            "Edit",
+            "Delete…",
+        ] {
             assert!(window.find_by_label(label).visible(), "missing {label}");
         }
         let point = window.find_by_label("Delete…").bounds().center();
@@ -2923,6 +2970,12 @@ fn two_finger_swipe_right_replies_and_scrolls_do_not(cx: &mut TestAppContext) {
     // A short swipe springs back without replying.
     gesture(&[(0., 0.), (10., 0.), (20., 0.), (0., 0.)], cx);
     assert!(!replying(cx), "a short swipe does not reply");
+    // The slide back plays once; a row rebuilt later must not slide again.
+    cx.update(|cx| assert!(app.read(cx).swipe.returning.is_some()));
+    cx.background_executor
+        .advance_clock(std::time::Duration::from_millis(400));
+    cx.run_until_parked();
+    cx.update(|cx| assert!(app.read(cx).swipe.returning.is_none()));
     // A mostly vertical scroll is a scroll, however far it drifts sideways.
     gesture(
         &[(0., 0.), (2., -20.), (30., -40.), (40., 0.), (0., 0.)],
@@ -5921,4 +5974,31 @@ fn one_to_one_call_shows_you_in_a_corner_of_the_other_person(cx: &mut TestAppCon
         assert!(you.center().x > them.center().x && you.center().y > them.center().y);
     })
     .expect("one-to-one layout");
+}
+
+#[gpui_kit::test]
+fn chat_settings_say_when_the_homeserver_refuses_link_previews(cx: &mut TestAppContext) {
+    let (_main_window, app) = preview_window(cx);
+    cx.update(|cx| {
+        app.update(cx, |app, cx| {
+            app.open_settings(crate::ui::settings::Section::Chat, cx)
+        })
+    });
+    let window = cx.update(|cx| app.read(cx).settings.as_ref().unwrap().0);
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        assert!(window.try_find("link-previews-refused").is_none());
+    })
+    .expect("no note before a refusal");
+    cx.update(|cx| {
+        app.update(cx, |app, cx| {
+            app.link_previews_refused = true;
+            cx.notify();
+        })
+    });
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        assert!(window.find("link-previews-refused").visible());
+    })
+    .expect("note after a refusal");
 }
