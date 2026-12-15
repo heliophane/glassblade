@@ -1,4 +1,12 @@
-# LiveKit WebRTC playback gain patch
+# Twayblade dependency patches in Glassblade
+
+The [workspace manifest](../Cargo.toml) retains four patches inherited from
+[zerw0/twayblade](https://github.com/zerw0/twayblade). The WebRTC changes
+affect the Rust media library shared with the planned Mac client. The GPUI
+patches serve only the existing Twayblade frontend. Keep native SwiftUI/AppKit
+work outside those patches and preserve third-party licenses and instructions.
+
+## LiveKit WebRTC playback gain patch
 
 Sources: crates.io libwebrtc 0.4.0 and webrtc-sys 0.3.53 (Apache-2.0;
 upstream notices retained). Cargo patches keep the existing locked versions.
@@ -11,7 +19,7 @@ remote tracks. No codec, encryption or transport changes.
 
 Remove both patches when the upstream Rust SDK exposes remote playback gain.
 
-# GPUI Kit menu size patch
+## GPUI Kit menu size patch
 
 Source: crates.io gpui-component 0.9.1 (Apache-2.0; upstream notice kept),
 without its integration tests. Cargo patches keep the locked version.
@@ -23,7 +31,7 @@ rows, and their icons are `small` instead of `xsmall`. Upstream used
 
 Remove the patch when GPUI Kit offers a menu text size option.
 
-# GPUI macOS VoiceOver focus patch
+## GPUI macOS VoiceOver focus patch
 
 Source: crates.io gpui-pre-macos 0.3.12 (Zed's `gpui_macos`, Apache-2.0;
 upstream notice kept). Cargo patches keep the locked version.
@@ -39,7 +47,7 @@ focus, although each node's `AXFocused` was right (#166).
 Remove the patch when upstream GPUI attaches the adapter to its view
 (https://github.com/zed-industries/zed/issues/66691).
 
-# GPUI macOS stale pasted screenshot patch
+## GPUI macOS stale pasted screenshot patch
 
 Second change in the same crate, in `src/pasteboard.rs` `read` (marked
 "Twayblade patch"): when the pasteboard lists file paths and none of them

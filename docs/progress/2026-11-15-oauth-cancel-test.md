@@ -1,5 +1,7 @@
 # OAuth cancel test matches the callback receiver (#84)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 `oauth_cancel_and_wrong_state_discard_checkpoint` expected sign-in to fail
 with `AuthError::Callback` after a wrong-state callback. The loopback
 receiver deliberately ignores such a request, so a stray request cannot abort

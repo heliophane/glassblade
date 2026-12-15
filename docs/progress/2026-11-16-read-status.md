@@ -1,5 +1,7 @@
 # Read status under the composer (#122)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Behaviour
 
 When nobody is typing, the line under the composer shows who has read up to

@@ -1,5 +1,7 @@
 # Create subspaces from the channel dialog
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Implemented on `feature/subspace-creation` together with nested subspace navigation.
 Rebased onto current `develop`; its standalone space creation remains available
 with a separate backend action from subspace creation.

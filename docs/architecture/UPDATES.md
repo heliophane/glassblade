@@ -1,4 +1,10 @@
-# Update notices and future installation
+# Twayblade update service
+
+[Glassblade](MACOS.md) has no release feed, installer or updater for its native
+macOS client. The retained GPUI binary still queries **zerw0/twayblade**.
+Its update notices and downloads belong to Twayblade. Do not connect the new
+Mac client to that feed or treat the inherited [packaging](../../packaging/README.md)
+as a way to distribute Glassblade.
 
 ## Implemented contract
 
@@ -29,20 +35,15 @@ method, last-attempt timestamp and optional `Available` data: version,
 pre-release status, changelog, fixed-repository release URL and optional upgrade
 command. Account replacement and sign-out preserve this global state.
 
-The settings view should call
-`MatrixApp::set_update_preferences(enabled, channel, window, cx)`: it applies the
-setting immediately and uses the existing serialized preference writer. Settings > General
-now shows the on/off switch, channel, status, plain-text What's New, the
-displayed package-manager command and a release-page button (offline tests only;
-not yet reviewed on a physical Mac). A launch-time notice outside Settings is
-still unimplemented. Treat changelog Markdown as untrusted content; never execute
-it or automatically follow its links. Offline previews and backend fixtures
-leave network checks disabled.
+Twayblade’s Settings window calls `MatrixApp::set_update_preferences` and
+uses the serialized preference writer. A title-bar notice and dismissible
+update card also surface available releases. Treat changelog Markdown as
+untrusted content. Never execute it or automatically follow its links.
+Offline previews and backend fixtures leave network checks disabled.
 
 ## Checksum-verified download (implemented, #56)
 
-Builds are unsigned (PLAN.md: no paid signing), so there is no signature to
-check yet. For direct-download installs (`Direct` or `Unknown` ownership,
+The upstream downloader verifies a checksum without an independent release signature. For direct-download installs (`Direct` or `Unknown` ownership,
 never a package manager), a release that carries this machine's installer and
 a `SHA256SUMS` file offers **Download Update** in Settings › General. The
 installers are:
@@ -109,7 +110,7 @@ No displayed command is executed. Real installed Homebrew, distro, AUR, Nix and
 winget ownership/upgrade acceptance remains required. Unknown ownership must
 never authorize a future self-install.
 
-## Signature and installation design (not implemented)
+## Proposed upstream signature and installation design
 
 GitHub HTTPS, an API asset digest and a checksum file from the same release are
 not an independent trust root. Direct-install updates need a detached Ed25519
@@ -150,5 +151,4 @@ own tests. A file swap is not session-restoration acceptance.
 Remaining release acceptance: signed pre-release-to-pre-release upgrade on each
 OS, tampered metadata/signature/archive rejection, interrupted download/replace,
 wrong-target and rollback rejection, call restart guard, session/store retention
-and package-manager upgrades. This groundwork downloads no release assets and
-implements no verification, installation or restart action.
+and package-manager upgrades. Signed manifests, automatic replacement and restart remain unimplemented.

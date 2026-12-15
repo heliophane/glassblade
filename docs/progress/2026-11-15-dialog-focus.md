@@ -1,5 +1,7 @@
 # Dialog and panel focus
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Dialog and panel focus (2026-11-15, `feature/camera-linux-windows`, issue #51).
 
 Implemented:

@@ -1,5 +1,7 @@
 # Chat feedback from live use (#114–#117)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 All four came from the owner's live use on the physical Mac on 2026-11-16.
 
 ## Less space between senders (#114)

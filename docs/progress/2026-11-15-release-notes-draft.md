@@ -1,5 +1,7 @@
 # Release notes draft generator
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Issue #55 (release flow), first piece: `scripts/release-notes.py` drafts the
 changelog for a release from the pull requests merged since the previous release.
 

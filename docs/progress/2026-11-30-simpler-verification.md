@@ -1,5 +1,7 @@
 # Simpler device verification
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Verifying a new device previously meant picking one of your other devices from
 a list of "Verify with …" buttons, with the recovery key as a separate button
 that opened its own screen. Settings › Security now offers two choices

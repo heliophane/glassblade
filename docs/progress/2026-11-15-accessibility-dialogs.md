@@ -1,5 +1,7 @@
 # Accessibility pass, part 1
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Accessibility pass, part 1 (2026-11-15, `fix/accessibility-dialogs`, issue #51):
 a code audit found no icon-only button without an accessible name and no
 clickable container without one worth fixing, but three gaps: the image viewer

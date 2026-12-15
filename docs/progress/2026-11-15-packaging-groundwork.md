@@ -1,5 +1,7 @@
 # Packaging groundwork and accessibility audit note
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Packaging groundwork (2026-11-15, issues #53 and #51): `packaging/linux/` holds
 a desktop entry and AppStream metadata for the future deb, rpm, AUR and
 AppImage packages; `packaging/README.md` lists what is still open. The

@@ -1,5 +1,7 @@
 # Voice messages (#184)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Composer ＋ › **Voice Message** asks for the microphone (System Settings

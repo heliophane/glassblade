@@ -1,5 +1,7 @@
 # Discord colour scheme (#180)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - New **Discord** scheme in Settings › Appearance, with light and dark

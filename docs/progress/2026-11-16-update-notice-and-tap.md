@@ -1,5 +1,7 @@
 # Update notice in the title bar; Homebrew tap cask (#56, #52)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - **Update notice (#56).** While a newer release is available, the title bar

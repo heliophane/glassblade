@@ -1,5 +1,7 @@
 # Jump to a reply's original message
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Clicking the quote above a reply goes to the message it answers.
 
 - `core`: `MessageRow::reply_to` carries the replied-to event ID (from the SDK's

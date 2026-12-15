@@ -1,5 +1,7 @@
 # Calls: shared screens fit their tile (#202)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Fixed
 - A shared screen was cut off at the bottom: the video image filled the
   tile's width at its natural aspect and ran past the tile, whose

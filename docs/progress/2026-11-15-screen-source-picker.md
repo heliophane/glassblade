@@ -1,5 +1,7 @@
 # Screen share source picker
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Screen share source picker (2026-11-15, `feature/screen-source-picker`, issue #47):
 where the OS has no picker of its own (X11 and Windows), Share opens a chooser in
 the call stage: Screens and Windows tabs over the list core provides, refresh,

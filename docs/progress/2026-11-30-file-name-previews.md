@@ -1,5 +1,7 @@
 # File names in message previews (#154)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 The room-list and notifications previews showed "File" for every attachment.
 Issue #154 asked for the file name.
 

@@ -1,5 +1,7 @@
 # Keyboard areas, one tab stop per timeline, Archive focus (#51)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - **F6 / ⇧F6 move between areas** on every platform: sidebar → messages →

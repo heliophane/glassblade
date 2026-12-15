@@ -1,6 +1,9 @@
 # AGENTS.md
 
-C++ and cxx-bridge code in this crate. Follow the repository-root `AGENTS.md` for Rust-wide rules; this file covers native ownership and teardown.
+Follow [Glassblade’s root instructions](../../AGENTS.md) for scope and workflow.
+This vendored WebRTC bridge serves native media. Keep Swift bindings for
+Matrix services outside this dependency. The additional C++ and cxx-bridge
+rules below govern ownership and teardown in this crate.
 
 ## Memory lifecycle
 

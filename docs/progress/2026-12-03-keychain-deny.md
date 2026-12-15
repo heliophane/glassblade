@@ -1,5 +1,7 @@
 # A refused Keychain prompt no longer locks you out (#245)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Release builds are ad-hoc signed, so after each update macOS asks whether
 Twayblade may use its saved session in the Keychain. Choosing Deny (or a
 locked keychain) used to leave the app stuck:

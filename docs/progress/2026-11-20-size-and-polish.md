@@ -1,5 +1,7 @@
 # Larger interface, current window controls and small fixes
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 - **Size.** 100% in Settings › Appearance now draws 1.2× the previous points
   (`theme::BASE_SCALE`): text, controls and spacing were sized for a compact
   panel and read as too small next to other chat apps. The default window is

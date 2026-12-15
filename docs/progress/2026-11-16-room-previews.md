@@ -1,5 +1,7 @@
 # Message previews in the room list (#154)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Each conversation in the sidebar shows the latest message on a second

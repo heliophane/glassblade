@@ -1,5 +1,7 @@
 # Multiple accounts, phase 1 (#82)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `feature/multiple-accounts`, based on `main` after #83.
 
 ## Behaviour

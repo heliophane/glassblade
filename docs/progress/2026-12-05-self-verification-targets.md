@@ -1,5 +1,7 @@
 # Verify with another device: signed sessions only
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Problem
 
 "Use another device" on an unverified session waited forever while an

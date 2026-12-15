@@ -1,5 +1,7 @@
 # Room list recovery after network loss and token refresh (#67)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `fix/room-list-recovery`. Regression tests only; no product code
 changed, because both reproducible cases already recover.
 

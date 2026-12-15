@@ -1,5 +1,7 @@
 # Who reacted
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 The SDK-to-app projection previously discarded reaction sender identities,
 keeping only the emoji, count and own-reaction flag. `Reaction::senders` now
 preserves all distinct Matrix user IDs in sorted order. Sender changes also

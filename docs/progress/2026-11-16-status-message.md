@@ -1,5 +1,7 @@
 # Set a status message (#153)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - The account menu gains **Set Status Message…** (or **Change Status

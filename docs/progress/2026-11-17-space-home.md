@@ -1,5 +1,7 @@
 # Space home (#177)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - The former Browse Rooms page is now **Space Home**, modelled on Element's:

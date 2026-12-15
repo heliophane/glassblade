@@ -1,5 +1,7 @@
 # Back and Forward arrows in the title bar (#170)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - The compact title bar (#159) dropped the Back and Forward buttons; they are

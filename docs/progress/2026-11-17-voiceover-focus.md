@@ -1,5 +1,7 @@
 # VoiceOver follows keyboard focus (#166)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Cause
 
 GPUI's macOS window adds its own view as a subview of the window's content

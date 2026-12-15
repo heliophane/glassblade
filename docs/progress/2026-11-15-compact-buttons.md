@@ -1,5 +1,7 @@
 # Compact buttons in sign-in, panels and Settings
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Compact buttons (2026-11-15, `feature/camera-linux-windows`), following the
 earlier change to Security, Account and the management sheets.
 

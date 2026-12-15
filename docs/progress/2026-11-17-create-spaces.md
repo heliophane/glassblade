@@ -1,5 +1,7 @@
 # Create spaces (#169)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - The **+** at the bottom of the space rail opens a menu: **Create Space…**

@@ -1,5 +1,7 @@
 # Message actions out of the screen-reader path (#156)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - A message's action buttons (Add reaction, Reply, Edit, Reply in Thread)

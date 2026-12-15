@@ -1,5 +1,7 @@
 # Accounts lost after an update
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 The owner's accounts disappeared after updating the Homebrew build. The
 account list (`accounts.json`) was empty and every encrypted store under
 `sessions/` was deleted, while the Keychain still held all four `twayblade`

@@ -1,5 +1,7 @@
 # Two-finger swipe to reply
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 On a trackpad, swiping right with two fingers over a message in the main
 timeline replies to it, as in Messages and WhatsApp. The message follows the
 fingers and a reply arrow appears in the gap; past 64 pt the arrow takes the

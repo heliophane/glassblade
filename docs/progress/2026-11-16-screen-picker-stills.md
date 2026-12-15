@@ -1,5 +1,7 @@
 # Stills in the screen and window chooser (#47)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Where the OS has no picker (X11, Windows), the in-app chooser now shows a

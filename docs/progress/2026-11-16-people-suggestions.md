@@ -1,5 +1,7 @@
 # People you know in Invite and Start a Direct Message (#150)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Under the Matrix ID field, both dialogs list up to six **People you know**:

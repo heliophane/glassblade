@@ -1,5 +1,7 @@
 # Windows installer: desktop shortcut prompt (#195)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 - The MSI now has a short wizard: Welcome, then a Shortcuts page ("Twayblade
   is always added to the Start menu." and a ticked "Create a desktop

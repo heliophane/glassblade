@@ -1,5 +1,7 @@
 # Design refresh: bubbles, toolbar, composer, command menu, toasts, update card
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## What changed
 
 ### Message bubbles (`ui/timeline.rs`)

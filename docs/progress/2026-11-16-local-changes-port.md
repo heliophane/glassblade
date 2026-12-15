@@ -1,5 +1,7 @@
 # Port local changes onto the current release base
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Based on `upstream/main` at `14b3eaa` (0.1.1-rc.1). The original checkout and
 its staged/unstaged work are preserved; implementation is on
 `feature/port-local-changes` in a separate worktree.

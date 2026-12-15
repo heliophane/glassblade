@@ -1,14 +1,21 @@
-# Shared GPUI frontend
+# Twayblade’s GPUI client
 
-GPUI + GPUI Kit is the only frontend (decided 2026-11-10). It replaced the
-SwiftUI-on-Mac / Iced-on-Linux-and-Windows split; those frontends were deleted.
+[Glassblade](MACOS.md) keeps the [upstream Twayblade](https://github.com/zerw0/twayblade)
+client intact for comparison and future upstream review. This document describes
+the inherited Rust application, including its macOS build. All new Mac UI work
+belongs in the SwiftUI/AppKit target. Avoid GPUI changes unless extracting a
+shared Rust service requires minimal wiring.
+
+Upstream replaced its previous SwiftUI and Iced clients in November 2026.
+The earlier Swift bindings are absent from this tree. The new Mac design
+uses the Rust core directly through a separate, planned FFI adapter.
 
 GPUI Kit 0.9.1 is pinned. It supplies the matching GPUI snapshot, controls, semantic
 themes, icons, text input, selectable text and virtual message scrolling. Cargo.lock
 pins compatible Taffy 0.15.0 and unicode-properties 0.1.3 because Kit's optional test
 backend graph constrains those versions. No web/JavaScript shell is used for chat.
 
-## Ownership
+## Ownership within `crates/`
 
 - `core`: SDK clients, authentication, encrypted stores, sync, spaces, profiles and
   timelines. This remains independent of GPUI.
@@ -58,22 +65,15 @@ preventing Markdown image syntax from initiating remote image loads.
 
 ## Design and platform boundaries
 
-Use the user's Cinny layout and Apple Messages references: space rail, compact
-sidebar, quiet header, grouped messages, rounded composer and a dismissible
-profile inspector. Use system font selection, the system accent, semantic
-surfaces and standard window decorations. The product palette follows light/dark appearance and the OS accent. macOS reads
+The GPUI layout uses a space rail, compact sidebar, grouped messages,
+a composer and a dismissible profile inspector. Its controls are custom
+rendered. Reading an AppKit accent color does not enable Liquid Glass.
+The product palette follows light/dark appearance and the OS accent. macOS reads
 AppKit controlAccentColor; Windows uses UISettings; Linux uses the desktop portal.
 A background read updates primary/selection roles within two seconds. Linux reads
 a process cache populated by portal signals on one retained connection/runtime;
 older portals use the same proxy for fallback polling. Unavailable accent data
-uses the fallback in theme.rs. This is not Liquid Glass or AppKit widgets.
-
-The user-requested UI/UX Pro Max skill is installed repo-locally at the revision
-in AGENTS.md. Its Apple Native Experience and icon-semantics results inform the
-review. Its design-system generator returned a marketing-page pattern, which was
-not persisted or adopted. GPUI has no preset in that skill: GPUI Kit's actual
-component APIs and design/coding guides remain authoritative. Mobile target-size
-or web cursor/layout rules are applied only when appropriate to desktop behavior.
+uses the fallback in theme.rs.
 
 System-accent text uses whichever of black/white has higher contrast (tested at
 4.5:1 or better for representative accents). Selection surfaces derive restrained
@@ -81,22 +81,21 @@ tints from the same accent. Source palette literals remain in theme.rs; native
 platform adapters return only numeric RGB components. Windows/Linux accent reads
 and physical live-preference changes have not been exercised.
 
-## Verification and remaining gates
+## Upstream evidence
 
-macOS arm64: primary build/run, ad-hoc bundle launch, offline Home/profile/sign-in
-captures and the 10,000-message fixture have been exercised. Headless Kit tests
-exercise actual controls and Unicode draft persistence. Physical IME/VoiceOver,
-keyboard/focus completeness, light/dark transitions, live account flows, Linux /
-Windows execution and call-window/media integration remain pending.
+Upstream exercised the arm64 Mac build, ad hoc bundle launch, offline
+captures and the 10,000-message fixture. Headless Kit tests cover controls
+and Unicode draft persistence. See [the dated results](../compatibility/STATUS.md)
+for the scope of those checks.
 
 A lock file prevents two instances from sharing the credential entry and store.
-Release packaging
-must remove local Nix runtime dependencies and add the usual signing/notarization
-and clean-machine acceptance. Element Call remains a separate restricted runtime.
+The inherited [call stack](CALLS.md) uses native MatrixRTC and LiveKit.
+Element Call is an interoperability peer in the test fixture.
 
-References: [GPUI Kit](https://github.com/longbridge/gpui-kit),
-[GPUI examples](https://gpui.rs/examples/),
-[UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill).
+References include [GPUI Kit](https://github.com/longbridge/gpui-kit) and
+[GPUI examples](https://gpui.rs/examples/).
+
+## Service contracts relevant to the Mac client
 
 Security state and SAS/backup/recovery operations live in core/security.rs. The
 frontend receives typed device/verification projections, never SDK handles or

@@ -1,5 +1,7 @@
 # DMG, cask template and draft pre-releases
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 DMG, cask template and draft pre-releases (2026-11-15,
 `feature/camera-linux-windows`, issues #52 and #55).
 

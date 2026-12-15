@@ -1,5 +1,7 @@
 # Develop cancels superseded check runs
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - On develop, a newer push now cancels the older `Rust checks` run instead

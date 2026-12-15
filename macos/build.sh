@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# This helper bundles Twayblade's GPUI binary. Glassblade's planned SwiftUI
+# app will need its own native target and SDK build.
 repo_root="$PWD"
 
 # Cargo comes from the caller's toolchain (standard Rust or an optional Nix shell).

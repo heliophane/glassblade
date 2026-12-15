@@ -1,5 +1,7 @@
 # Attachments in thread replies (#118)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Behaviour
 
 The thread reply field has an Attach File button, like the main composer.

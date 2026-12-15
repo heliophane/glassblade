@@ -1,5 +1,7 @@
 # Room row hover animation (#179)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Sidebar room rows fade their hover fill in and out over 150 ms with the

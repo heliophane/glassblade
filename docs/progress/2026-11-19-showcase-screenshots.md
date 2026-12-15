@@ -1,5 +1,7 @@
 # Screenshots and the sign-in logo
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 - The sign-in screen shows the app icon (64 pt, `crates/app/assets/app-icon.png`,
   192 px) instead of a generic chat glyph in an accent circle.
 - `--preview-showcase` (with the other `--preview-*` flags) replaces the

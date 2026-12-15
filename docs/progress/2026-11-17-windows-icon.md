@@ -1,5 +1,7 @@
 # Windows installer icon (#194)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 - The MSI Icon table entry is now `Twayblade.ico` instead of `TwaybladeIcon`.
   Windows Installer shows an advertised shortcut's icon, and the Apps &

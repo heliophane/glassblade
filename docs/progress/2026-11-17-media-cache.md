@@ -1,5 +1,7 @@
 # Media cache and data saving (#174)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - **Settings › Chat › Media** (new group):

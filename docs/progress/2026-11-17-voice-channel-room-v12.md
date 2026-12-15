@@ -1,5 +1,7 @@
 # Voice channels on room version 12 servers (#176)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Fixed
 - Creating a voice channel failed with `400 M_UNKNOWN: Creator user … must not
   appear in content.users`. The voice channel's power-level override listed

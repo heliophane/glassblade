@@ -1,5 +1,7 @@
 # Saved conversations and a "no internet connection" notice
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Requested 2026-11-15: when the connection is lost, keep the conversations readable
 from what is saved and say there is no internet connection.
 

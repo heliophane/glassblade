@@ -1,7 +1,17 @@
-# Packaging groundwork
+# Twayblade packaging retained in Glassblade
 
-Unsigned, unpublished inputs for distribution packages (#52–#56). Nothing here
-signs, uploads or publishes.
+These inputs package the [upstream GPUI application](../docs/architecture/GPUI.md).
+They retain Twayblade’s name, identifiers, icons and release URLs. The native
+[Glassblade Mac client](../docs/architecture/MACOS.md) has no package, Homebrew
+cask or update feed. Its signing and distribution remain undecided.
+
+On macOS, `macos/build.sh` creates `Twayblade.app` from the Cargo binary.
+Its existing deployment metadata applies only to that bundle. Building the
+native SwiftUI target will require Apple’s Liquid Glass SDK. Do not publish
+fork builds, push tags or submit changes to upstream package channels without
+explicit authorization.
+
+## Upstream packaging reference
 
 - The app icon's source is `assets/twayblade-icon-transparent.png` (1254 px,
   raster; `assets/Twayblade.icns` is the macOS bundle icon). `icons/render.sh`
@@ -24,8 +34,7 @@ signs, uploads or publishes.
     python3 scripts/aur-pkgbuild.py --version 0.1.1-rc.1 --sums SHA256SUMS > PKGBUILD
     makepkg --printsrcinfo > .SRCINFO   # on Arch
     ```
-    then commit both to `ssh://aur@aur.archlinux.org/twayblade-bin.git` and
-    push. Tags become Arch versions without `-` (`0.1.1-rc.1` → `0.1.1rc.1`).
+    Upstream tags become Arch versions without `-` (`0.1.1-rc.1` → `0.1.1rc.1`).
   - Versions: a `v*` tag's version, otherwise `<Cargo version>+git<sha>`;
     `-` becomes `~` so pre-releases sort before the final release.
 - Windows installer (#54): `windows/twayblade.wxs`, built by the Windows job
@@ -41,12 +50,11 @@ signs, uploads or publishes.
 - `winget/`: manifest templates for `zerw0.Twayblade`. VERSION and SHA256 come
   from a published release; submitting to winget-pkgs needs the signed MSI and
   explicit authorization.
-- The Nix package (`nix/package.nix`) writes its own desktop entry; align it
-  with these files when the first native package is built.
+- The Nix package (`nix/package.nix`) writes its own desktop entry.
 - The macOS bundle comes from `macos/Info.plist` and `macos/build.sh`;
   `macos/make-dmg.sh` packs it into a compressed disk image with an
   Applications shortcut (`dist/Twayblade-<version>-<arch>.dmg`).
-- `homebrew/twayblade.rb`: cask for our own tap (#52). The app is ad hoc
+- `homebrew/twayblade.rb`: cask for Twayblade’s tap (#52). The app is ad hoc
   signed, so it stays out of homebrew/cask, which requires notarisation. Its
   caveat explains Open Anyway on first launch, and it does not strip
   quarantine. `scripts/homebrew-cask.py --version X --sums SHA256SUMS` fills
@@ -59,7 +67,5 @@ signs, uploads or publishes.
   person reviews and rewords the notes, then publishes; stable is a separate
   promotion. Pushing a tag needs explicit authorization.
 
-Still open: MSI signing, winget submission, the tap
-repository, signing and notarisation (needs credentials and explicit
-authorization), promotion from pre-release to stable, and the in-app updater
-download path.
+See the [update service](../docs/architecture/UPDATES.md) for the distinction
+between downloading an upstream installer and replacing a running app.

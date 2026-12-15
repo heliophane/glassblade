@@ -1,5 +1,7 @@
 # Offline notice on Windows (#109)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Behaviour
 
 `twayblade_platform::network::available()` now has a Windows implementation,

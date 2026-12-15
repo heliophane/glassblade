@@ -1,5 +1,7 @@
 # Who has read a message
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Clicking "Seen by …" above the composer, or "Read" under your latest message
 (all chat styles), opens a popover listing the readers: "Seen by N", then an
 avatar and name per reader, scrolling past 280 pt. Clicking a reader opens
