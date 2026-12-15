@@ -1,5 +1,7 @@
 # Missed call from a real ring (#99)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 #99 phase 2 had one acceptance gap: a missed call from a real ring. Missed-call
 detection (`missed_calls` in `crates/app/src/backend/calls.rs`) is pure and
 unit-tested. It counts a ring as missed when it leaves the core

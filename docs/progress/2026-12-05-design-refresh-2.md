@@ -1,5 +1,7 @@
 # Design refresh, part 2: sidebar, timeline navigation, loading, notices
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Follows `2026-12-05-design-refresh.md`.
 
 ## What changed

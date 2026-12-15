@@ -1,5 +1,7 @@
 # Reply to a message (#126)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Behaviour
 
 Messages in the main timeline have a Reply action: a curved-arrow button in

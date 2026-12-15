@@ -1,5 +1,7 @@
 # The UI stopped applying snapshots after a window state change
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Reported as "chats not loading" (#67). Reproduced live on a real Mac with the
 diagnostics build (#65), 2026-11-15 12:49-12:53.
 

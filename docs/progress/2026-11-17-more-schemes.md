@@ -1,5 +1,7 @@
 # More colour schemes (#178)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 Eight more schemes in Settings › Appearance, each with the theme's own

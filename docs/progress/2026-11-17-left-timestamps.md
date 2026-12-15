@@ -1,5 +1,7 @@
 # Always-on timestamps in a left column (#193)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 - Minimal style with Settings › Chat › Timestamps set to Always: every message
   line, and every membership line, leads with its time in a fixed 38 pt column

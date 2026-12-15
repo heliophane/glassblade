@@ -1,5 +1,7 @@
 # Lists in the Format menu
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Lists in the Format menu (2026-11-15, `feature/camera-linux-windows`, issue #39).
 
 Implemented: the composer's right-click Format submenu gains Bulleted List and

@@ -1,5 +1,7 @@
 # Explore public rooms (#151)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - **Explore Public Rooms…** in the account menu opens an Explore Rooms page.

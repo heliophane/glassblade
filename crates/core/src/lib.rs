@@ -1,4 +1,6 @@
-//! Matrix integration. UI code must not own protocol state or credentials.
+//! Shared Matrix services for Twayblade and the planned Glassblade Mac client.
+//! Keep protocol state and credentials here. The Swift FFI adapter belongs
+//! outside core, alongside the client that consumes these services.
 #![recursion_limit = "256"]
 
 pub mod activity;

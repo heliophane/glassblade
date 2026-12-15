@@ -1,4 +1,51 @@
-# Twayblade — plan
+# Glassblade roadmap
+
+Glassblade is a macOS-only fork of [zerw0/twayblade](https://github.com/zerw0/twayblade).
+Our goal is to offer a native Apple silicon client upstream once it works
+against the existing Rust Matrix services. The fork is at the design stage.
+The inherited GPUI client builds separately and remains intact.
+
+## Decisions
+
+- Build the new client with SwiftUI and AppKit using the macOS 26 or newer
+  SDK. Use standard navigation and controls. Restrict Liquid Glass to floating
+  navigation and control chrome. Never layer glass or put it on message history.
+- Keep sync, networking, rooms, authentication, state and E2EE in Rust. Expose
+  a small typed interface to Swift. The [architecture](docs/architecture/MACOS.md)
+  describes the proposed ownership model and first subscription.
+- Preserve the SDK’s HTTPS discovery and native sliding sync requirements.
+  Use Keychain and encrypted stores. Reuse the native MatrixRTC and LiveKit
+  stack without a web runtime.
+- Keep reusable changes separate from the Mac target. Preserve Twayblade’s
+  GPUI client, Linux and Windows code, packaging and release identities.
+  Only touch shared GPUI wiring when necessary to decouple a Rust service.
+
+## Native milestones
+
+All milestones are pending. The evidence below must come from Glassblade.
+
+| Milestone | What to demonstrate on macOS |
+| --- | --- |
+| Rust boundary and native window | A SwiftUI window links the Rust adapter on arm64, opens an isolated account, lists rooms and displays the selected timeline. Rapid switching and shutdown leave no stale updates. |
+| Accounts and messaging | Exercise password, OAuth/OIDC and legacy SSO, cancellation, Keychain restoration and logout. Send and receive encrypted messages, verify a device and recover history with a second client. |
+| Conversations | Verify spaces, threads, unread state, attachments, search, pagination and draft preservation with real SDK data. |
+| Calls | Verify encrypted direct and group MatrixRTC calls with Element Call, including microphone, camera, screen sharing and denied permissions. Legacy `m.call.*` is separate. |
+| Mac acceptance and upstream review | Check keyboard and VoiceOver navigation, system appearance, reduced effects and scrolling on hardware. Review packaging and account isolation before distribution. Prepare modular changes for upstream review. |
+
+Use the [setup guide](DEVELOPMENT.md) for Rust checks. Record verification
+and open questions in [dated notes](docs/progress/README.md). The
+[compatibility record](docs/compatibility/STATUS.md) separates the native
+client from upstream results.
+
+## Twayblade archive
+
+The original roadmap, assignments, platform targets and progress below
+belong to Twayblade at the fork point. They are retained for reference
+when comparing behavior or preparing upstream changes. Only the Glassblade
+milestones above guide work in this fork.
+
+<details>
+<summary>Historical Twayblade plan and progress through 2026-12-14</summary>
 
 Updated 2026-11-15. Status: M0 in progress; no milestone exit claimed.
 
@@ -471,3 +518,5 @@ docs/               Architecture and compatibility evidence
 - OS accent and saved accent overrides now apply only to System. Solarized uses its blue, Gruvbox its light/dark blue, Nord its frost blue, and Catppuccin its Latte/Mocha mauve. Light/Dark/High Contrast use fixed blue; Custom uses the Catppuccin base accent because its editable palette has no accent field. Saved overrides are retained for switching back to System.
 - Existing foreground, link contrast and high-contrast adjustments remain applied to the chosen accent. No view layout or Settings controls changed.
 - Added regression coverage for override isolation across all schemes and variants, plus foreground/link contrast. `git diff --check` passed. Rust formatting, Clippy, tests and compilation were not run: the required pinned Nix shell is unavailable on this machine. Live appearance and physical platform acceptance remain unverified; the running bundle has not been rebuilt.
+
+</details>

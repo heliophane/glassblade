@@ -1,5 +1,7 @@
 # Account avatar preview and crop
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Behaviour
 
 - Account settings show the current avatar (64 pt, the initials fallback when

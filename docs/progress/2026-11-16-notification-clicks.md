@@ -1,5 +1,7 @@
 # Notification clicks open their room (#111)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Behaviour
 
 During live acceptance of #82/#97 on the physical Mac, clicking a

@@ -1,4 +1,5 @@
-//! Background application services for the GPUI frontend. No FFI dependency.
+//! Twayblade's GPUI backend. Its presentation snapshots are private to this app.
+//! Glassblade's Swift bridge should consume shared Rust services directly.
 
 use std::sync::{Arc, Mutex};
 

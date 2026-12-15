@@ -1,4 +1,4 @@
-//! Space hierarchy and membership services. Presentation wording belongs in GPUI.
+//! Space hierarchy and membership services. Each frontend owns its wording.
 use crate::auth::Account;
 use matrix_sdk::{
     RoomState,

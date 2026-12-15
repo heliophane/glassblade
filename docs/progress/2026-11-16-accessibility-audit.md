@@ -1,5 +1,7 @@
 # Accessibility tree fixes from the #51 audit
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Audit
 
 On 2026-11-16 the accessibility tree of the 0.1.1-rc.1 release app was read

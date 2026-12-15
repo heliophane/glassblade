@@ -1,5 +1,7 @@
 # Chats not loading after a state change
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Chats not loading after a state change (2026-11-15, `fix/chats-not-loading`):
 reported only as "after a state change"; no cause has been reproduced. Found by
 reading the code: the backend ran the room-list stream once per login, and the

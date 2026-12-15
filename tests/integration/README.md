@@ -1,4 +1,17 @@
-# Local Matrix integration checks
+# Glassblade Rust integration checks on macOS
+
+Glassblade inherits these fixtures from [zerw0/twayblade](https://github.com/zerw0/twayblade).
+They exercise the Rust services behind the planned [Mac client](../../docs/architecture/MACOS.md).
+The headless clients and browser test peer do not exercise a Swift bridge,
+SwiftUI/AppKit controls, Liquid Glass or real call devices. Report those
+checks separately in the [progress notes](../../docs/progress/README.md).
+
+Use the [Rust environment](../../DEVELOPMENT.md#rust-checks) and local Docker
+with Compose. For the basic encrypted messaging check, run
+`bash tests/integration/run.sh` from the repository root. The examples below
+use the dedicated Colima context described under [Other Matrix checks](#other-matrix-checks).
+With Docker Desktop, omit the Colima override and use a local context.
+Keep the inherited fixture identifiers and use only generated accounts.
 
 ## Native MatrixRTC audio and video
 
@@ -7,7 +20,7 @@ Inside `nix develop`, with a local Docker engine:
 ```sh
 npm ci --prefix tests/integration/browser --ignore-scripts
 PLAYWRIGHT_BROWSERS_PATH=target/playwright tests/integration/browser/node_modules/.bin/playwright install chromium
-MATRIX_TEST_DOCKER_CONTEXT=colima-matrixclient-test bash tests/integration/run.sh call
+MATRIX_TEST_DOCKER_CONTEXT=colima-twayblade-test bash tests/integration/run.sh call
 ```
 
 The call profile runs digest-pinned Synapse, LiveKit 1.9.0, lk-jwt-service 0.9.0,
@@ -58,9 +71,9 @@ person. Public-server Element Web, Linux and Windows are not attempted.
 Run sequentially with the service/viewer checks, inside the project shell:
 
 ```sh
-MATRIX_TEST_DOCKER_CONTEXT=colima-matrixclient-test bash tests/integration/run.sh room-open
-MATRIX_TEST_DOCKER_CONTEXT=colima-matrixclient-test bash tests/integration/run.sh services
-MATRIX_TEST_DOCKER_CONTEXT=colima-matrixclient-test bash tests/integration/run.sh viewer
+MATRIX_TEST_DOCKER_CONTEXT=colima-twayblade-test bash tests/integration/run.sh room-open
+MATRIX_TEST_DOCKER_CONTEXT=colima-twayblade-test bash tests/integration/run.sh services
+MATRIX_TEST_DOCKER_CONTEXT=colima-twayblade-test bash tests/integration/run.sh viewer
 ```
 
 `room-open` generates a fresh isolated identity and runs four bounded cases
@@ -119,10 +132,7 @@ MATRIX_TEST_DOCKER_CONTEXT=colima-twayblade-test bash tests/integration/run.sh
 colima stop --profile twayblade-test
 ```
 
-Docker Desktop or a native Linux Docker daemon can use its current local context.
-Remote Docker endpoints are rejected. Windows users can use a Bash environment
-with access to the same local Docker engine and Cargo; this harness has not been
-accepted on Windows.
+The harness rejects remote Docker endpoints.
 
 ## What the test exercises
 

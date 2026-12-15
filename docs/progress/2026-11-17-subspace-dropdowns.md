@@ -1,5 +1,7 @@
 # Subspaces in the conversation list
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Implemented on `feature/subspace-dropdowns`.
 
 - Top-level spaces stay in the far-left rail. Joined subspaces appear with

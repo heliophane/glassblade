@@ -1,5 +1,7 @@
 # Release pull requests reuse develop's checks
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - A `release/*` branch cut at develop's tip has the same commit as develop's

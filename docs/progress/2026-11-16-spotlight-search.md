@@ -1,5 +1,7 @@
 # Search opens like Spotlight (#152)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Focusing the title-bar search (click or ⌘K) opens a panel under it.

@@ -1,5 +1,7 @@
 # Message links, copy actions, search Escape and refused previews
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - **Bare links are clickable.** Message text was escaped character by

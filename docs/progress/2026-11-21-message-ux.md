@@ -1,5 +1,7 @@
 # Mentions, autocomplete Return, hover actions and link previews
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - **Return in autocomplete.** The composer turns Return, ↑, ↓ and Escape into

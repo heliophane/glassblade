@@ -1,5 +1,7 @@
 # Call view layout, settings menu, voice ring; in-call errors; pasted screenshots
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Issues: #263 (call view), #264 (silent in-call failures), #265 (screen share
 won't restart, still open), #266 (pasted screenshots).
 

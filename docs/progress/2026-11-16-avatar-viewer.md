@@ -1,5 +1,7 @@
 # Profile pictures open full size (#148)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - In the profile panel, a person's picture (when they have one) is a button:

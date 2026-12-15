@@ -1,5 +1,7 @@
 # Calls: video that never appeared (#200)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Fixed
 - A video tile is rebuilt when its track's frame slot changes. A track
   consumed again under the same id (a resubscription after a reconnect) gets a

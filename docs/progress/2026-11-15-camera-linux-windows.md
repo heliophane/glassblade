@@ -1,5 +1,7 @@
 # Linux and Windows webcam capture
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Webcam capture on Linux and Windows (2026-11-15, `feature/camera-linux-windows`,
 issue #48). Linux uses Video4Linux2 (mmap streaming, YUYV or NV12, devices are
 `/dev/video*` capture nodes); Windows uses Media Foundation (source reader,

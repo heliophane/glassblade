@@ -1,5 +1,7 @@
 # Multiple accounts, phase 2: background accounts (#97)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `feature/background-accounts`, based on `feature/multiple-accounts`
 (#86, phase 1), since this builds on its saved-account index and switching.
 

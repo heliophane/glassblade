@@ -1,5 +1,7 @@
 # Room and profile menus
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Menus (2026-11-15, `feature/camera-linux-windows`, UI feedback): the room list's
 right-click menu gained "Mark as unread" (shown when the room has nothing
 unread) and "Leave…", which opens a small confirmation dialog before the account

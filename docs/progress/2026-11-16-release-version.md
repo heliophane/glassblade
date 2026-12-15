@@ -1,5 +1,7 @@
 # Release tags match the app version (#56)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - The app reports its Cargo workspace version to the updater. Every build up

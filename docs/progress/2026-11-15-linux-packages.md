@@ -1,5 +1,7 @@
 # Linux packages (#53)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `feature/linux-packages`.
 
 ## Behaviour

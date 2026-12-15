@@ -1,9 +1,10 @@
-# Historical implementation and verification notes
+# Twayblade implementation and verification history
 
-These dated records describe their original branches and test environments.
-They are historical evidence, not current acceptance claims. See [PLAN.md](../../PLAN.md)
-for the current summary and remaining gates.
-
+These records predate Glassblade. They preserve [upstream](https://github.com/zerw0/twayblade)
+branch names, assignments and test environments. For the native SwiftUI/AppKit
+client, follow the [Glassblade roadmap](../../PLAN.md) and [Mac verification
+status](STATUS.md). The [progress index](../progress/README.md) distinguishes
+new work from the dated Twayblade archive.
 
 Call view technical contracts (2026-11-13, Codex):
 - Call-scoped participant `id`, receiver `playback` gain (0–2) and independent

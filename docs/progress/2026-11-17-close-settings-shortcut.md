@@ -1,5 +1,7 @@
 # Close Settings with Cmd-W (#171)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - New `CloseWindow` action, bound to **Cmd-W** on macOS and **Ctrl-W**

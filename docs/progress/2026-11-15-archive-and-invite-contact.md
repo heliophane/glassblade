@@ -1,5 +1,7 @@
 # Archive and Invite a Contact
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Avatar menu features (2026-11-15, `feature/camera-linux-windows`), completing
 the menu items left out of the room-menus change.
 

@@ -1,5 +1,7 @@
 # Feedback from the live check: offline notice, membership lines (#105, #104)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Offline notice (#105)
 
 - Cause: with Wi-Fi off, sync requests hang rather than fail. The local fault

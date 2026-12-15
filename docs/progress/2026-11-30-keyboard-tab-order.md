@@ -1,5 +1,7 @@
 # Keyboard Tab order (#51)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Part of the #51 accessibility pass: the keyboard-only check that was still
 open. It ran in the offline test harness, which presses Tab inside a test
 window. The macOS Accessibility API could not be used for this: a script

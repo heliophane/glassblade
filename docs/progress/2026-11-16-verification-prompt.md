@@ -1,5 +1,7 @@
 # Verification prompt clears once verified (#147)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Fixed
 
 - After an emoji (SAS) verification finished, core first downloaded the

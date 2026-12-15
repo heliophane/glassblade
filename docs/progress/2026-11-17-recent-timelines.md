@@ -1,5 +1,7 @@
 # Keep recent conversations loaded (#173)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Core keeps the live timelines of the last 8 opened rooms per account

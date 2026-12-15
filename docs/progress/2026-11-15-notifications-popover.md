@@ -1,5 +1,7 @@
 # Notifications popover (#88)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `feature/notifications-popover`.
 
 ## Behaviour

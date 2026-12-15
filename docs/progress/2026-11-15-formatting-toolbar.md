@@ -1,5 +1,7 @@
 # Formatting toolbar
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Formatting toolbar (2026-11-15, `feature/formatting-toolbar`, issue #39): the
 composer's toolbar row has Bold, Italic, Code, Link and Quote buttons on its left
 that apply the same Markdown edits as the shortcuts and return focus to the

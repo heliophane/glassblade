@@ -1,5 +1,7 @@
 # Reaction previews (#154)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 The last open part of #154: a reaction newer than a room's latest message now
 shows as that room's preview, e.g. "You reacted 👍 to “On my way”".
 

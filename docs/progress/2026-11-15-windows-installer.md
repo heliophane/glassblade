@@ -1,5 +1,7 @@
 # Windows installer (#54)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `feature/windows-installer`.
 
 ## Behaviour

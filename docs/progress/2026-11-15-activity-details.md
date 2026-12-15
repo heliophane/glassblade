@@ -1,5 +1,7 @@
 # Notifications popover, phase 2 (#99)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `feature/activity-details`, based on `feature/notifications-popover`
 (#91, phase 1).
 

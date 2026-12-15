@@ -1,5 +1,7 @@
 # Release notes list only what is in the tag (#145)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Fixed
 
 - The drafted notes picked pull requests by merge date, so the v0.1.1-rc.1

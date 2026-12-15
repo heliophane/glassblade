@@ -1,5 +1,7 @@
 # Settings profile header and Devices section
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Settings profile and devices (2026-11-15, `feature/camera-linux-windows`, UI
 feedback): the Settings sidebar starts with the account's photo, display name
 and Matrix ID; selecting it opens the Account pane, where the name and photo are

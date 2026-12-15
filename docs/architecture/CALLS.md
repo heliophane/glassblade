@@ -1,9 +1,17 @@
-# Native MatrixRTC calls
+# MatrixRTC calls in Glassblade and Twayblade
 
-Decision: 2026-11-11. The technical layer uses Matrix SDK signalling and
-LiveKit/libwebrtc media. Claude owns the GPUI views. Screen sharing remains later work; phase 2a
-ringing and resilience contracts are described below. This document describes the native implementation; acceptance
-levels are recorded in `PLAN.md`.
+[Glassblade](MACOS.md) will reuse Twayblade’s Rust MatrixRTC signalling,
+encrypted key exchange and LiveKit/libwebrtc media. SwiftUI and AppKit will
+present calls through the planned FFI. Keep video in bounded latest-frame
+handles and limit Liquid Glass to floating controls, never the video itself.
+Element Call is an interoperability peer. No web runtime ships in the app.
+
+The sections below describe the inherited Rust implementation and its dated
+verification phases. `MatrixApp` and `Snapshot` refer to the [GPUI app](GPUI.md).
+Their APIs illustrate behavior to preserve, without defining the Swift ABI.
+[Upstream test results](../compatibility/STATUS.md) do not establish Swift
+integration, Mac permissions, physical media quality or interoperation by
+Glassblade. Test message encryption and media encryption separately.
 
 ## Protocol and compatibility target
 
@@ -12,11 +20,10 @@ The fixture pins Element Call **0.28.2**, image digest
 and its Matrix JS SDK commit `3f05dc4d104a3dfc753c5e3549a18c74fab4b076`.
 This release was checked on 2026-11-11. Its `Compatibility` mode uses state
 memberships and the HKDF/window-10/ring-256 media key provider exercised here.
-The fixture explicitly selects that mode. Current Element Call also supports
-MatrixRTC 2.0 sticky events, authenticated MSC4143 transport discovery and
-hashed media identities; those paths are not implemented here. This phase
-selects one shared focus, rather than implementing multi-SFU migration.
-Legacy `m.call.*` signalling is a separate compatibility target, outside 1.0.
+The fixture explicitly selects that mode. This phase uses one shared focus.
+MatrixRTC 2.0 sticky events, authenticated MSC4143 transport discovery,
+hashed media identities and multi-SFU migration lie outside this fixture.
+Legacy `m.call.*` signalling remains a separate compatibility target.
 
 | Proposal | Targeted wire identifiers |
 | --- | --- |
@@ -145,10 +152,11 @@ capture uses AVFoundation on a dedicated worker, a serial callback queue,
 source. Camera-off stops capture; switching replaces the source. The platform
 crate owns microphone/camera prompts and typed denied/restricted errors.
 `macos/Info.plist` declares both usage descriptions. `CaptureSource` also feeds
-the native screen adapter described below. Webcam capture remains implemented
-only on macOS; Linux/Windows camera lists and capture are still source gaps.
+the native screen adapter described below. The inherited [Linux and Windows
+camera adapters](../progress/2026-11-15-camera-linux-windows.md) remain outside
+the Mac effort.
 
-## App contract and threading
+## Twayblade app contract and threading
 
 `NativeCall::start(...).drive()` runs a continuous core task; consumers observe
 `CallHandle.updates`. Watching updates cannot cancel signalling transactions.
@@ -167,7 +175,7 @@ the native operation, while asynchronous errors appear in `CallState.error`.
 - `devices`: `inputs`, `outputs`, `cameras`, each containing stable `id`/`name`;
 - `video_tracks[]`: track `id`, owning `user_id`/`device_id`, `local`;
 - the earlier top-level optional `muted`, `video`, `screen_sharing` fields remain
-  for contract compatibility. Screen sharing is false in this phase.
+  for contract compatibility. The first phase predated screen sharing.
 
 `Snapshot.room_calls` remains SDK-derived room activity, with device-level
 participants and optional earliest membership time. Membership alone does not
@@ -238,7 +246,7 @@ contracts with separate acceptance limits.
 
 ## Phase 2a: ringing, incoming calls and resilience
 
-Technical contracts only; call views and ringtone playback remain with Claude.
+These are Twayblade’s signalling and playback contracts.
 The normal `start_call(room, video)` path notifies, while `join_call` and
 `accept_call(room, video)` join without sending another invitation.
 
@@ -332,7 +340,7 @@ only, and live actions revalidate account, invitation ID and expiry. Notificatio
 are withdrawn on removal/expiry/account cancellation. The UI consumes `ringing`
 for ringtone playback; no audio assets are bundled.
 
-Phase 2a verification is recorded separately in PLAN.md. The ringing fixture
+[Upstream history](../compatibility/PROGRESS-HISTORY.md) records phase 2a verification. The ringing fixture
 uses the real pinned SPA to originate notifications and react to declines;
 its host decline path uses the SPA's bundled `sendRtcDecline` API.
 The standalone SPA emits `Room.timeline` before Megolm decryption, while its
@@ -363,7 +371,7 @@ ignored). The production dependency graph enables no media evidence feature.
 `run.sh call` passed 3/3 in 171.67 seconds: both existing media cases (including
 20-second SFU interruption recovery), plus four explicitly qualified host-boundary
 ringing scenarios. The native call retained membership and resumed bidirectional
-decrypted audio/video after the interruption. PLAN.md also records the standalone
+decrypted audio/video after the interruption. The upstream history also records the standalone
 decline limitation and the earlier transient Element media failure; two subsequent
 complete runs passed. No physical or cross-platform acceptance is claimed.
 
@@ -399,7 +407,7 @@ new subscriptions and resubscriptions, without touching media encryption,
 subscription permission or sender state. Physical output loudness and the new
 view actions still need operator acceptance on each OS.
 
-## Linux/Windows screen and audio-default contracts (2026-11-14)
+## Upstream Linux and Windows contracts on 2026-11-14
 
 `CallState.screen_backend` reports the platform route, not permission or runtime
 acceptance. macOS keeps the ScreenCaptureKit system picker. Wayland uses the
@@ -456,9 +464,8 @@ IDs. Unknown or ambiguous startup matches retain the SDK's existing choice.
 Hot-plug fallback preserves an available selection, otherwise uses only a
 resolved OS default or the SDK's explicit `default` entry; no arbitrary first
 microphone is chosen. Camera activation likewise uses AVFoundation's real
-default rather than the first enumerated camera. **Linux/Windows webcam capture
-is still unimplemented**; this port does not relabel that source gap as merely
-unverified hardware behavior.
+default rather than the first enumerated camera. The [webcam port](../progress/2026-11-15-camera-linux-windows.md)
+followed this work.
 
 All screen frames continue through the existing bounded native video source,
 mandatory LiveKit frame E2EE and latest-frame handles. Screen failure stops the
@@ -470,4 +477,4 @@ passed on PR #29 at `dbc0a2a`; these cover compilation and offline tests.
 Physical XDG portal consent and
 cancellation, X11/WGC source capture, actual selected Windows backend, desktop
 lock/stop, multiple monitors, default-device mapping, playback and hot-plug on
-Linux/Windows remain unverified. The source-picker view is not built yet. No physical or milestone acceptance is claimed.
+Linux/Windows remain unverified. The [GPUI source picker](../progress/2026-11-15-screen-source-picker.md) arrived later. No physical or milestone acceptance is claimed.

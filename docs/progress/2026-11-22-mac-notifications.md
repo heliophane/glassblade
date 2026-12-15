@@ -1,5 +1,7 @@
 # macOS notifications and call alerts
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Cause
 
 - On the reporter's Mac no notification request reached macOS in three days

@@ -1,5 +1,7 @@
 # Message search sender filter
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Message search sender filter (2026-11-15, `feature/search-sender-filter`, issue #35):
 a From menu next to Has Files limits results to one person of the room you are
 viewing (or Anyone), using the existing `SearchQuery.sender`. Verified by a

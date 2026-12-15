@@ -1,5 +1,7 @@
 # Welcome screen and server picker
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Welcome screen (2026-11-15, `feature/camera-linux-windows`, UI feedback): the
 signed-out start page is now a centred card with the app mark, name, a one-line
 description and a Sign in button. Sign in opens a server step with four

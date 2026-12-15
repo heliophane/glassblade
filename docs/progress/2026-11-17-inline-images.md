@@ -1,5 +1,7 @@
 # Images show the picture, not the filename (#198)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 - An image message no longer has a "filename · size" text line: the picture
   stands alone. The filename stays in the accessible label ("Open image …")

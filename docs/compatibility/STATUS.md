@@ -1,8 +1,24 @@
-# Compatibility evidence
+# Glassblade verification status
 
-Updated 2026-11-15. Records what has actually been run, per platform. Compile
-checks, offline UI tests, isolated-server tests and live/physical acceptance are
-listed separately. Earlier Iced/SwiftUI evidence was removed with those frontends.
+Glassblade targets Apple silicon running macOS with Liquid Glass. Only the
+inherited Rust workspace is available for compilation. See the [progress
+notes](../progress/README.md) for individual runs and the [roadmap](../../PLAN.md)
+for acceptance criteria.
+
+| Area | Native Mac status |
+| --- | --- |
+| SwiftUI/AppKit target and FFI | Planned. No Swift build or bridge tests yet. |
+| Native navigation and Liquid Glass | Pending. Check floating controls, legibility, focus, VoiceOver and reduced effects on hardware. |
+| Matrix services through Swift | Pending. Repeat sign-in, session restore, encrypted messaging, spaces and threads through the bridge. |
+| MatrixRTC | Pending. Test encrypted direct and group calls with a peer and verify actual Mac devices and permissions. |
+| Distribution | No native Glassblade bundle, update channel or installation tests. |
+
+## Twayblade evidence from 2026-11-15
+
+The tables and notes below record [upstream](https://github.com/zerw0/twayblade)
+results at that date. Later [Twayblade notes](../progress/README.md#twayblade-archive)
+may supersede individual rows. The Linux and Windows columns preserve context
+for upstream review. They do not set development targets for Glassblade.
 
 | Check | macOS arm64 | Linux | Windows |
 | --- | --- | --- | --- |
@@ -86,7 +102,7 @@ listed separately. Earlier Iced/SwiftUI evidence was removed with those frontend
 - GPUI controls are custom-rendered. No AppKit widgets,
   vibrancy or complete accessibility is claimed.
 
-## Current limitations
+## Twayblade limitations at that date
 
 - Native sliding sync is required; servers without it are unsupported.
 - One account; one running instance per OS user.
@@ -135,7 +151,7 @@ against Synapse v1.164.2 with generated accounts only:
 - Ad-hoc signed development builds change their code hash on every build, so
   macOS may ask for Keychain access again. Stable signing is release work.
 
-## Remaining gates
+## Upstream gates at that date
 
 - CI deferred by operator decision; no CI gate applied to this feature work.
 - Physical checks: logout from the GUI, trackpad pagination, IME, VoiceOver.

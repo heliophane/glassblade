@@ -1,5 +1,7 @@
 # Phantom animations
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 One-shot animations replayed whenever their element was rebuilt (a list

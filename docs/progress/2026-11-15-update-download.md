@@ -1,5 +1,7 @@
 # Checksum-verified update download (#56)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - For a direct-download install, Settings › General offers **Download

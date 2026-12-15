@@ -1,5 +1,7 @@
 # Short timelines rest against the composer (#103)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Behaviour
 
 A conversation shorter than the window used to sit at the top of the timeline

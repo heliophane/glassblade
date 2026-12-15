@@ -1,5 +1,7 @@
 # Formatting in the composer's right-click menu
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Requested 2026-11-15: the composer's formatting actions as a right-click option
 instead of a row of buttons (this replaces the toolbar from #69, issue #39).
 

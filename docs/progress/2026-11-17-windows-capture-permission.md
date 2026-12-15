@@ -1,5 +1,7 @@
 # Windows/Linux: calls and voice messages refused the microphone (#196)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Fixed
 - `media_permissions::request` and `check` returned `Unsupported` on every OS
   but macOS, and core maps any non-restricted permission error to

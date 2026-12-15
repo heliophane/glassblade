@@ -1,5 +1,7 @@
 # Remove "Clear Status Message" from the account menu (#172)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - The account menu no longer has **Clear Status Message**. The Status

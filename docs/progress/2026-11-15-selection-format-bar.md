@@ -1,5 +1,7 @@
 # Formatting bar over selected text (#89)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 Branch `feature/selection-format-bar`.
 
 ## Behaviour

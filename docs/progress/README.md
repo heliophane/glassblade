@@ -1,13 +1,23 @@
-# Progress notes
+# Glassblade progress
 
-One file per change, named `YYYY-MM-DD-short-name.md`: what was built, how it was
-verified, and what was **not** verified (compile, offline UI test, live
-homeserver, Element, physical Mac, Linux, Windows kept separate).
+[The Mac roadmap](../../PLAN.md) tracks decisions and milestones. Record each
+change here as `YYYY-MM-DD-short-name.md`. Describe what changed, the commands
+and environment used, the observed results and what remains unverified.
 
-`PLAN.md` holds decisions, the milestone table and the roadmap. Do not append
-change notes to its Progress section: every open pull request editing the same
-spot conflicts with the others. Add a file here instead, and update `PLAN.md`
-only when a decision or a milestone row changes.
+Keep Rust compilation, Swift builds, offline UI tests, isolated Matrix checks,
+Element interoperability and physical Mac acceptance separate. Identify the
+frontend and label fixture data. A successful GPUI check says nothing about
+Swift bindings or Liquid Glass.
 
-Older notes are in `PLAN.md` and
-[`docs/compatibility/PROGRESS-HISTORY.md`](../compatibility/PROGRESS-HISTORY.md).
+## Glassblade changes
+
+- [2026-12-15 · Native Mac scope and contributor guidance](2026-12-15-glassblade-scope.md)
+
+## Twayblade archive
+
+The 106 dated notes from November 15 through December 14, 2026 document
+[zerw0/twayblade](https://github.com/zerw0/twayblade) before this fork.
+Their test results, assignments, release instructions, issue numbers and
+platform goals belong to that historical context. Preserve their original
+findings. Earlier records appear in the [historical plan](../../PLAN.md#twayblade-archive)
+and [implementation history](../compatibility/PROGRESS-HISTORY.md).

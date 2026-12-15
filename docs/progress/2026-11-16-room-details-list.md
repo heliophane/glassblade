@@ -1,5 +1,7 @@
 # Room details as a vertical list (#155)
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - Info › About now starts with the room's picture (64 pt), its name as a

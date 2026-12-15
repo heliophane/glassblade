@@ -1,5 +1,7 @@
 # AUR package twayblade-bin, ready to publish
 
+> [Twayblade archive](README.md#twayblade-archive) · This record predates Glassblade.
+
 ## Built
 
 - `packaging/aur/PKGBUILD` is now a template that `scripts/aur-pkgbuild.py`
