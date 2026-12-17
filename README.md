@@ -82,6 +82,8 @@ Glassblade connects SwiftUI to real Matrix homeservers today, with automated off
 Requires an Apple silicon Mac running **macOS 26 or newer**:
 
 ```sh
+brew tap heliophane/glassblade
+brew trust heliophane/glassblade   # required on newer Homebrew for third-party taps
 brew install --cask heliophane/glassblade/glassblade
 ```
 
