@@ -1,17 +1,40 @@
-# Twayblade packaging retained in Glassblade
+# Packaging in Glassblade
 
-These inputs package the [upstream GPUI application](../docs/architecture/GPUI.md).
-They retain Twayblade’s name, identifiers, icons and release URLs. The native
-[Glassblade Mac client](../docs/architecture/MACOS.md) has no package, Homebrew
-cask or update feed. Its signing and distribution remain undecided.
+## Glassblade native macOS packaging
 
-On macOS, `macos/build.sh` creates `Twayblade.app` from the Cargo binary.
-Its existing deployment metadata applies only to that bundle. Separately,
-`macos/build-glassblade.sh` builds a local ad hoc signed arm64
-`macos/build/Glassblade.app` bundle using Apple’s macOS 26+ Liquid Glass SDK
-(with no DMG, notarization or release automation). Do not publish fork builds,
-push tags or submit changes to upstream package channels without explicit
-authorization.
+The native [Glassblade Mac client](../docs/architecture/MACOS.md) uses its own
+packaging scripts and Homebrew tap, separate from Twayblade’s inherited GPUI
+packaging below:
+
+- `macos/build-glassblade.sh`: builds the arm64 `macos/build/Glassblade.app`
+  bundle against the macOS 26+ SDK, bundling `libglassblade_ffi.dylib` and the
+  app icon, and ad hoc signs it by default (`GLASSBLADE_VERSION`,
+  `GLASSBLADE_BUILD_NUMBER`, and `GLASSBLADE_SIGN_IDENTITY` are optional
+  overrides).
+- `macos/make-glassblade-dmg.sh`: packs `Glassblade.app` with an
+  `/Applications` shortcut into `dist/Glassblade-<version>-arm64.dmg` using
+  `ditto` and `hdiutil`.
+- `packaging/homebrew/glassblade.rb`: cask template for Glassblade’s own tap
+  (`heliophane/homebrew-glassblade`). Because the app is ad hoc signed (no paid
+  Developer ID notarization), it stays out of `homebrew/cask` and explains
+  `System Settings › Privacy & Security → Open Anyway` in its caveat without
+  stripping quarantine. Render a release cask from `SHA256SUMS` with:
+  ```sh
+  python3 scripts/glassblade-homebrew-cask.py --version 0.1.0-alpha.1 --sums dist/SHA256SUMS > glassblade.rb
+  ```
+  (Tests: `python3 scripts/test_glassblade_homebrew_cask.py`.)
+- `.github/workflows/glassblade-release.yml`: separate macOS 26 workflow
+  triggered manually or by `glassblade-v*` tags (avoiding collision with
+  Twayblade’s `v*` workflow in `build.yml`). Publishing releases, pushing tags,
+  or updating the tap repository requires explicit authorization.
+
+## Twayblade packaging retained in Glassblade
+
+The remaining inputs package the [upstream GPUI application](../docs/architecture/GPUI.md).
+They retain Twayblade’s name, identifiers, icons and release URLs.
+On macOS, `macos/build.sh` creates `Twayblade.app` from the Cargo binary, and
+its deployment metadata applies only to that bundle. Do not submit changes to
+upstream package channels without explicit authorization.
 
 ## Upstream packaging reference
 

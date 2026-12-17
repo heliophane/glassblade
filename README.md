@@ -68,7 +68,7 @@ Glassblade connects SwiftUI to real Matrix homeservers today, with automated off
 - Device verification (cross-signing / SAS) and encrypted history backup/recovery.
 - Older history back-pagination, replies, edits, reactions, threads, spaces hierarchy, creating new rooms/DMs, and downloading non-image files.
 - Multiple saved accounts, Settings window, native OS notifications, and hardware acceptance for VoiceOver, keyboard navigation, appearance modes, Reduce Transparency, Reduce Motion, and cold-start timing.
-- Distribution packaging, Developer ID signing/notarization, and an update channel.
+- Developer ID signing/notarization and an in-app update channel.
 
 ### Deferred / out of scope
 
@@ -77,14 +77,29 @@ Glassblade connects SwiftUI to real Matrix homeservers today, with automated off
 
 ## Quick start
 
-### Requirements
+### Install with Homebrew (pre-release)
+
+Requires an Apple silicon Mac running **macOS 26 or newer**:
+
+```sh
+brew install --cask heliophane/glassblade/glassblade
+```
+
+Or download the `.dmg` directly from [GitHub Releases](https://github.com/heliophane/glassblade/releases).
+
+> [!NOTE]
+> Glassblade is ad hoc signed (not notarized with Apple). On first launch macOS refuses to open it: choose **Done**, then open **System Settings › Privacy & Security** and click **Open Anyway** next to Glassblade.
+
+### Build from source
+
+#### Requirements
 
 - **Mac:** Apple silicon (`arm64`) running **macOS 26 or newer** (Liquid Glass SDK)
 - **Swift:** **Swift 6.2 or newer** (Xcode or Apple Command Line Tools)
 - **Rust:** **Rust 1.99 or newer** with `rustfmt`, Clippy, CMake, `pkg-config`, and Python 3 (available via `nix develop` or an approved local toolchain; see [DEVELOPMENT.md](DEVELOPMENT.md#rust-checks))
 - **Matrix homeserver:** HTTPS homeserver supporting **native simplified sliding sync** (required by `matrix-sdk` 0.19.1)
 
-### Build and run
+#### Build and run
 
 From the repository root:
 
@@ -93,6 +108,13 @@ bash macos/build-glassblade.sh --run
 ```
 
 This builds `crates/glassblade-ffi` in release mode, compiles the Swift package for `arm64`, bundles `libglassblade_ffi.dylib` inside `macos/build/Glassblade.app`, ad hoc signs it, and launches the app. Omit `--run` to build without launching.
+
+To package a distributable disk image (`dist/Glassblade-<version>-arm64.dmg`):
+
+```sh
+GLASSBLADE_VERSION=0.1.0-alpha.1 bash macos/build-glassblade.sh
+GLASSBLADE_VERSION=0.1.0-alpha.1 bash macos/make-glassblade-dmg.sh
+```
 
 ### Signing in
 
