@@ -1,10 +1,10 @@
 # Glassblade Rust integration checks on macOS
 
 Glassblade inherits these fixtures from [zerw0/twayblade](https://github.com/zerw0/twayblade).
-They exercise the Rust services behind the planned [Mac client](../../docs/architecture/MACOS.md).
-The headless clients and browser test peer do not exercise a Swift bridge,
-SwiftUI/AppKit controls, Liquid Glass or real call devices. Report those
-checks separately in the [progress notes](../../docs/progress/README.md).
+Run `bash macos/test-integration.sh` for the [native Swift-to-Rust test](../../DEVELOPMENT.md#integration-and-mac-acceptance).
+It uses generated accounts, a dedicated macOS Keychain service and the
+local Synapse instance. The inherited headless checks below exercise Rust
+separately. Neither test path drives SwiftUI controls or real call devices.
 
 Use the [Rust environment](../../DEVELOPMENT.md#rust-checks) and local Docker
 with Compose. For the basic encrypted messaging check, run
@@ -211,6 +211,12 @@ on success. Metadata/action checks use unencrypted rooms; media transfer and
 Element interoperability are outside these tests.
 
 ## OAuth/OIDC fixture
+
+Run `bash tests/integration/run.sh glassblade-browser` for both native Mac
+flows. It uses the real Swift session and Rust adapter with the isolated
+form driver below. The Swift tests inject the driver at the point where
+the release app would open the system browser. Each fixture has its own
+Keychain service and local store. The script stops its containers on exit.
 
 Run `nix develop --command bash tests/integration/run.sh oauth` on macOS with an
 unlocked Keychain and local Docker. The separate `oauth` Compose profile pins

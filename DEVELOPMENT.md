@@ -4,10 +4,8 @@ This fork of [zerw0/twayblade](https://github.com/zerw0/twayblade) targets
 Apple silicon exclusively. Read the [roadmap](PLAN.md), [agent instructions](AGENTS.md)
 and [Mac architecture](docs/architecture/MACOS.md) before making changes.
 
-**What you can build today** — The workspace contains four Rust packages.
-The only application target is Twayblade’s GPUI client. There is no Glassblade
-Xcode project, Swift package, FFI crate or binding generation command yet.
-Use the Rust checks below to establish a baseline before adding the bridge.
+The [Swift package](macos/Package.swift) links the [Rust adapter](crates/glassblade-ffi)
+through a small C interface. The packaging script builds both.
 
 ## Get the source
 
@@ -37,8 +35,8 @@ covers other platforms.
 ## Apple tools
 
 Use an Apple silicon Mac and a macOS 26 or newer SDK for Liquid Glass.
-For native app work, select Xcode with that SDK. Check the active tools from
-a regular terminal so the Rust shell’s SDK settings do not mask them.
+Use Swift 6.2 or newer from Xcode or Apple Command Line Tools. Check the
+active tools from a regular terminal so the Rust shell’s SDK settings do not mask them.
 
 ```sh
 uname -m
@@ -49,9 +47,81 @@ xcrun swift --version
 
 Expect `arm64`. The inherited Rust workspace can use Apple Command Line Tools.
 A successful Rust check does not compile SwiftUI or exercise Liquid Glass.
-When the Swift target lands, document its scheme, bindings and native tests
-here. The final executable will need `-ObjC` for libwebrtc, as described in
-[the call architecture](docs/architecture/CALLS.md).
+
+<a id="native-offline-preview"></a>
+
+## Native Mac client
+
+With [Cargo and the Rust prerequisites](#rust-checks) available, run these
+commands from the repository root. The first builds and opens the ad hoc
+signed arm64 bundle in `macos/build/Glassblade.app`. Omit `--run` to build only.
+The second runs Swift Testing offline and loads the Apple testing plugin
+explicitly when required by standalone Command Line Tools.
+
+```sh
+bash macos/build-glassblade.sh --run
+bash macos/test-glassblade.sh
+```
+
+For Xcode development, first run `cargo build --locked --release -p glassblade-ffi`.
+Open `macos/Package.swift` and use the Glassblade debug scheme. Rebuild the
+Rust library after Rust changes. SwiftPM looks for it under `target/release`.
+The signed bundle includes its own copy in `Contents/Frameworks`.
+
+Normal startup checks only Glassblade’s account store and Keychain service
+(`dev.glassblade.matrix`). Use an isolated test account. Confirm the discovered
+HTTPS destination before entering a password. Servers can offer Matrix SSO,
+OAuth with PKCE or password login. Browser sign-in opens the system browser
+and waits for a local callback for up to five minutes. Use Cancel in Glassblade
+if you close the browser tab. Sign out from the account menu below the sidebar.
+Device verification and history recovery are pending.
+
+To prefill the editable server field on a signed-out launch, pass
+`-Homeserver mozilla.org` as a launch argument. This leaves discovery and
+sign-in under user control.
+
+For sample conversations without starting a Rust session, run
+
+```sh
+open -n macos/build/Glassblade.app --args --preview
+```
+
+The left rail filters conversations by Home, Favorites, Rooms or Direct
+Messages. Home lists favorites once at the top. ⌘K focuses toolbar search
+and Return opens the first visible match. ⌘N chooses an existing
+conversation and ⌘I shows details. The star changes Matrix favorites when
+signed in. Preview favorites and all drafts stay in memory. In a live
+conversation, Return sends and Shift-Return inserts a newline. The send
+button and ⌘Return also send.
+
+Use the paperclip or **+ → Attach File…** to open the system picker. The draft keeps
+one nonempty regular file up to 24 MiB, subject to the homeserver’s
+upload limit. Selected files retain their original bytes and metadata.
+⌘V in the message field or **+ → Paste Image** converts PNG, TIFF or JPEG
+clipboard data to PNG. Review or remove the attachment before sending.
+Text in the same draft becomes the caption.
+
+### Launch timing
+
+With the release bundle built and Glassblade closed, run this in a logged-in
+graphical session.
+
+```sh
+xcrun swift macos/measure-launch.swift
+```
+
+The helper uses `--preview` so the library loads without restoring an account.
+It measures from process launch until WindowServer reports the first
+on-screen, normal-level window of at least 680 × 440 points.
+It samples at roughly 10 ms intervals and closes only the process it started.
+Exit status 0 means under two seconds, 1 means at least two seconds, and 2
+means no window appeared before exit or the ten-second timeout.
+
+This is a quick regression check. It excludes compilation and Launch Services,
+can benefit from cached libraries and does not establish first paint or
+input readiness. For the cold-start goal, separately measure a first launch
+after a restart through Finder to a responsive window. Record the machine,
+OS and account state. Time session restoration and sync separately.
 
 ## Rust checks
 
@@ -92,16 +162,29 @@ aligned with the Cargo dependencies.
 
 ## Integration and Mac acceptance
 
-Run [isolated Matrix checks](tests/integration/README.md) with local Docker
-and Compose. Start with `bash tests/integration/run.sh` for SDK messaging and
-store reopening. The Keychain and call profiles are separate opt-in checks.
-Use generated test accounts only. Native sliding sync and HTTPS are required.
+With a local Docker context, Compose and an unlocked test Keychain, run
+`bash macos/test-integration.sh`. This opt-in test starts the [local Synapse
+fixture](tests/integration/README.md), generates accounts, creates two encrypted
+rooms and a separate room with an incoming unencrypted photo, and runs
+Swift against the real adapter. The test uses a dedicated
+store, Keychain service and loopback CA. It exercises password login,
+switching rooms, favorites, sending text, a screenshot and a document,
+reopening the session and logout. It checks event types and media uploads
+in Synapse, then stops the fixture on exit. Run the native scripts
+sequentially since they share the Rust release output directory.
 
-Once the Swift client exists, exercise account restoration, room switching,
-pagination, encrypted send and receive, and teardown across the real FFI.
+Run `bash tests/integration/run.sh glassblade-browser` for the separate
+native SSO and OAuth checks. It starts local Synapse and Matrix Authentication
+Service containers, drives registration and consent for generated accounts,
+and checks cancellation, retry, Keychain restoration and logout. A loopback
+form driver replaces the default browser in this test.
+
+Use `bash tests/integration/run.sh` for separate inherited Rust checks.
+Repeat encrypted exchange with a second client and verify history pagination
+once available. Use generated test accounts only.
 Check keyboard focus, VoiceOver, appearance and accessibility settings on
 hardware. Keep floating controls legible without applying glass to scrolling
-content. Test real call devices, permissions and media encryption separately.
+content. Native calling is deferred.
 Record results and gaps in [dated progress notes](docs/progress/README.md).
 
 ## Twayblade reference app

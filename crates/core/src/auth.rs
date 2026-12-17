@@ -24,10 +24,12 @@ use crate::validate_homeserver;
 mod accounts;
 mod loopback;
 mod oauth;
+mod profile;
 mod recovery;
 mod sso;
 pub use accounts::SavedAccount;
 pub use oauth::OAuthLogin;
+pub use profile::{BrowserLogin, BrowserMethod, Profile};
 pub use recovery::SessionState;
 pub use sso::SsoLogin;
 
@@ -100,6 +102,7 @@ pub struct Account {
     pub(crate) sync_requests:
         Arc<Mutex<std::collections::HashMap<matrix_sdk::ruma::OwnedRoomId, usize>>>,
     pub(crate) sync_request_updates: tokio::sync::watch::Sender<Vec<matrix_sdk::ruma::OwnedRoomId>>,
+    #[cfg(any(feature = "calls", test))]
     pub(crate) call_slot: Arc<tokio::sync::Semaphore>,
     /// Live timelines of recently opened rooms, reused on return (#173).
     pub(crate) recent_timelines: crate::conversation::RecentTimelines,
@@ -184,6 +187,7 @@ impl Account {
             selected_room: tokio::sync::watch::channel(None).0,
             sync_requests: Arc::new(Mutex::new(std::collections::HashMap::new())),
             sync_request_updates: tokio::sync::watch::channel(Vec::new()).0,
+            #[cfg(any(feature = "calls", test))]
             call_slot: Arc::new(tokio::sync::Semaphore::new(1)),
             recent_timelines: Default::default(),
             media_cache: Default::default(),
@@ -324,7 +328,10 @@ pub fn migrate_legacy_storage() {
 
 pub fn lock_instance() -> Result<InstanceLock, AuthError> {
     let dirs = secrets::project_dirs().ok_or(AuthError::Storage)?;
-    let dir = dirs.data_local_dir();
+    lock_directory(dirs.data_local_dir())
+}
+
+fn lock_directory(dir: &std::path::Path) -> Result<InstanceLock, AuthError> {
     std::fs::create_dir_all(dir).map_err(|_| AuthError::Storage)?;
     let file = std::fs::File::create(dir.join("instance.lock")).map_err(|_| AuthError::Storage)?;
     match file.try_lock() {
@@ -335,7 +342,8 @@ pub fn lock_instance() -> Result<InstanceLock, AuthError> {
 }
 
 // Internal scope keeps test credentials/stores separate from the user's account.
-// Only tests can supply a custom certificate or data directory.
+// Only isolated fixtures supply a custom certificate.
+#[derive(Clone)]
 struct AuthContext {
     session_store: secrets::SessionStore,
     data_dir: PathBuf,
@@ -653,6 +661,16 @@ async fn login_password_in(
     username: String,
     password: Zeroizing<String>,
 ) -> Result<Account, AuthError> {
+    login_device(context, homeserver, username, password, "Twayblade desktop").await
+}
+
+async fn login_device(
+    context: &AuthContext,
+    homeserver: String,
+    username: String,
+    password: Zeroizing<String>,
+    device: &str,
+) -> Result<Account, AuthError> {
     let homeserver = validate_homeserver(&homeserver).map_err(|_| AuthError::Login)?;
     if username.trim().is_empty() || password.is_empty() {
         return Err(AuthError::Login);
@@ -669,7 +687,7 @@ async fn login_password_in(
     let login = client
         .matrix_auth()
         .login_username(username.trim(), &password)
-        .initial_device_display_name("Twayblade desktop")
+        .initial_device_display_name(device)
         .await;
     let session = login.ok().and_then(|_| client.matrix_auth().session());
     let Some(session) = session else {

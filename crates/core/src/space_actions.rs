@@ -454,7 +454,7 @@ impl Account {
             let mut powers = create_room::RoomPowerLevelsContentOverride::new();
             powers
                 .events
-                .insert(crate::calls::native::MEMBER_EVENT.into(), 0.into());
+                .insert(crate::channels::MEMBER_EVENT.into(), 0.into());
             powers.events.insert("m.room.message".into(), 100.into());
             powers.events.insert("m.room.encrypted".into(), 100.into());
             request.power_level_content_override =

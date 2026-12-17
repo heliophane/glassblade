@@ -14,7 +14,8 @@ pub struct SsoLogin {
     record: SavedSession,
     listener: Loopback,
     state: String,
-    url: Url,
+    pub(super) url: Url,
+    device: &'static str,
     recovery: Option<Account>,
 }
 
@@ -32,6 +33,7 @@ impl SsoLogin {
             account.homeserver(),
             provider,
             Some(account),
+            "Twayblade desktop",
         )
         .await
     }
@@ -41,14 +43,15 @@ impl SsoLogin {
         homeserver: String,
         provider: Option<String>,
     ) -> Result<Self, AuthError> {
-        Self::begin_attempt(context, homeserver, provider, None).await
+        Self::begin_attempt(context, homeserver, provider, None, "Twayblade desktop").await
     }
 
-    async fn begin_attempt(
+    pub(super) async fn begin_attempt(
         context: AuthContext,
         homeserver: String,
         provider: Option<String>,
         recovery: Option<Account>,
+        device: &'static str,
     ) -> Result<Self, AuthError> {
         let homeserver = super::validate_homeserver(&homeserver).map_err(|_| AuthError::Login)?;
         let mut listener = Loopback::bind().await?;
@@ -84,6 +87,7 @@ impl SsoLogin {
                 listener,
                 state,
                 url,
+                device,
                 recovery,
             }),
             None => {
@@ -118,7 +122,7 @@ impl SsoLogin {
                 );
             }
             login
-                .initial_device_display_name("Twayblade desktop")
+                .initial_device_display_name(self.device)
                 .await
                 .map_err(|_| AuthError::Login)?;
             self.record

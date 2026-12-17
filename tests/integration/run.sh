@@ -53,19 +53,27 @@ case "${1:-test}" in
         "${compose[@]}" --profile recovery exec -T recovery-synapse python /bootstrap.py register
         scripts/cargo-pruned test --locked -p twayblade-core --all-features revoked_device_and_soft_logout_recovery -- --ignored --nocapture
         ;;
-    oauth|sso)
+    oauth|sso|glassblade-browser)
+        if [[ "$1" == glassblade-browser && -n "$("${compose[@]}" --profile oauth --profile sso ps --status running -q mas-db mas mas-synapse sso-synapse)" ]]; then
+            echo "The browser integration fixture is already running." >&2
+            exit 1
+        fi
         mkdir -p test-data/local/oauth
         "${compose[@]}" --profile oauth run --rm --no-deps --entrypoint python mas-synapse /bootstrap.py generate
         "${compose[@]}" --profile oauth run --rm --no-deps mas config generate --output /data/mas.generated.yaml
         "${compose[@]}" --profile oauth run --rm --no-deps --entrypoint python mas-synapse /bootstrap.py oauth-config
         trap '"${compose[@]}" --profile oauth --profile sso stop sso-synapse mas mas-synapse mas-db' EXIT
         "${compose[@]}" --profile oauth up -d --force-recreate --wait --wait-timeout 90 mas mas-synapse
-        if [[ "$1" == sso ]]; then
+        if [[ "$1" == sso || "$1" == glassblade-browser ]]; then
             mkdir -p test-data/local/sso
             "${compose[@]}" --profile sso run --rm --no-deps --entrypoint python sso-synapse /bootstrap.py generate
             "${compose[@]}" --profile sso run --rm --no-deps --entrypoint python sso-synapse /bootstrap.py sso-config
             "${compose[@]}" --profile sso up -d --force-recreate --wait --wait-timeout 90 sso-synapse
-            scripts/cargo-pruned test --locked -p twayblade-core --all-features sso_local_oidc_token_exchange_and_restore -- --ignored --nocapture
+            if [[ "$1" == glassblade-browser ]]; then
+                GLASSBLADE_BROWSER_INTEGRATION=1 bash macos/test-glassblade.sh --filter isolatedBrowserLogin
+            else
+                scripts/cargo-pruned test --locked -p twayblade-core --all-features sso_local_oidc_token_exchange_and_restore -- --ignored --nocapture
+            fi
         else
             scripts/cargo-pruned test --locked -p twayblade-core --all-features oauth_cancel_and_wrong_state_discard_checkpoint -- --ignored --nocapture
             scripts/cargo-pruned test --locked -p twayblade-core --all-features oauth_keychain_lifecycle_across_processes -- --ignored --nocapture
@@ -131,5 +139,5 @@ case "${1:-test}" in
         ;;
     down) "${compose[@]}" down ;;
     status) "${compose[@]}" ps ;;
-    *) printf 'Usage: bash tests/integration/run.sh [call|up|test|keychain|services|presence|oauth|sso|recovery|security|media|threads|spaces|viewer|search|notifications|notification-delivery|inactive-accounts|activity|room-open|down|status]\n' >&2; exit 1 ;;
+    *) printf 'Usage: bash tests/integration/run.sh [call|up|test|keychain|services|presence|oauth|sso|glassblade-browser|recovery|security|media|threads|spaces|viewer|search|notifications|notification-delivery|inactive-accounts|activity|room-open|down|status]\n' >&2; exit 1 ;;
 esac

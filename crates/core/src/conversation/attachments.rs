@@ -31,6 +31,7 @@ pub struct AttachmentDraft {
     pub size: u64,
     pub preview_png: Option<Arc<Vec<u8>>>,
     data: Vec<u8>,
+    dimensions: Option<(u32, u32)>,
     content_type: mime::Mime,
 }
 
@@ -145,16 +146,35 @@ impl Conversation {
             .ok()
             .and_then(|format| format.to_mime_type().parse().ok())
             .unwrap_or_else(|| mime_guess::from_path(&filename).first_or_octet_stream());
-        let preview_png = preview(&data).map(|(data, _, _)| Arc::new(data));
+        // Decode once off the async runtime, keeping the original dimensions for upload.
+        let (data, decoded) = tokio::task::spawn_blocking(move || {
+            let decoded = preview(&data);
+            (data, decoded)
+        })
+        .await
+        .map_err(|_| AttachmentError::File)?;
+        let (preview_png, dimensions) = match decoded {
+            Some((png, width, height)) => (Some(Arc::new(png)), Some((width, height))),
+            None => (None, None),
+        };
         Ok(AttachmentDraft {
             filename,
             size: data.len() as u64,
             preview_png,
+            dimensions,
             data,
             content_type,
         })
     }
     pub async fn send_attachment(&self, draft: AttachmentDraft) -> Result<(), AttachmentError> {
+        self.send_attachment_with_caption(draft, None).await
+    }
+
+    pub async fn send_attachment_with_caption(
+        &self,
+        draft: AttachmentDraft,
+        caption: Option<String>,
+    ) -> Result<(), AttachmentError> {
         self.ensure_text_channel()
             .map_err(|_| AttachmentError::Unavailable)?;
         let maximum = self.upload_limit().await?;
@@ -162,7 +182,7 @@ impl Conversation {
             return Err(AttachmentError::Limit { maximum });
         }
         let info = Some(if draft.content_type.type_() == mime::IMAGE {
-            let dimensions = preview(&draft.data).map(|(_, w, h)| (w.into(), h.into()));
+            let dimensions = draft.dimensions.map(|(w, h)| (w.into(), h.into()));
             AttachmentInfo::Image(BaseImageInfo {
                 size: draft.size.try_into().ok(),
                 width: dimensions.map(|(w, _)| w),
@@ -176,6 +196,8 @@ impl Conversation {
         });
         let mut config = matrix_sdk_ui::timeline::AttachmentConfig {
             info,
+            caption: caption
+                .map(matrix_sdk::ruma::events::room::message::TextMessageEventContent::plain),
             ..Default::default()
         };
         if let Some(bytes) = draft.preview_png {

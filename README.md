@@ -6,11 +6,32 @@ Glassblade is the working name for a **native macOS edition of
 The goal is to contribute the Mac client and reusable Rust changes back to
 `zerw0/twayblade` if the experiment succeeds.
 
-**Current status** — The Rust Matrix core and Twayblade’s cross-platform GPUI
-app are here. The SwiftUI/AppKit target and Swift–Rust bridge are planned.
-There is no Glassblade app to install yet. The [upstream releases](https://github.com/zerw0/twayblade/releases)
-and [sample screenshots](docs/screenshots/) show Twayblade. The screenshots
-use offline fixtures.
+**Native Mac client** — On Apple silicon with macOS 26 or newer, Swift
+6.2 or newer and the [Rust toolchain](DEVELOPMENT.md#rust-checks), run
+
+```sh
+bash macos/build-glassblade.sh --run
+```
+
+The SwiftUI window restores a Glassblade session or asks for your Matrix
+homeserver. It offers the sign-in methods advertised by the server. For
+[Mozilla Matrix](https://wiki.mozilla.org/Matrix%3AJoin), enter `mozilla.org`,
+choose **Continue**, then **Sign In with SSO**. Finish in your default browser
+and return to Glassblade. OAuth and password sign-in are available on servers
+that support them. Use isolated accounts for testing.
+
+This development build supports joined rooms, favorites, text messages
+and inline photos. Click an image to enlarge it. Choose **+ → Attach File…**
+or paste a screenshot with ⌘V. You can add a caption or remove the
+attachment before sending. Return sends and Shift-Return adds a new line.
+Device verification and encrypted history recovery are still pending.
+
+Use ⌘K to search, ⌘N to choose a joined conversation and ⌘I for details.
+Drafts stay in memory. See the [development guide](DEVELOPMENT.md#native-mac-client)
+for offline previews, tests and launch timing.
+
+The [upstream releases](https://github.com/zerw0/twayblade/releases)
+and [sample screenshots](docs/screenshots/) show Twayblade.
 
 ## What we're building
 
@@ -23,9 +44,8 @@ use offline fixtures.
   Rust owns Matrix networking, sync, rooms, timelines, sessions and end-to-end
   encryption. Swift owns presentation and interaction.
 
-The first goal is to open a room and read its timeline through that boundary.
-The [roadmap](PLAN.md) covers authentication, encrypted messaging, spaces,
-threads and MatrixRTC calls.
+The [roadmap](PLAN.md) covers authentication, encrypted messaging, spaces
+and threads. Calling is deferred for the native client.
 
 ## Working in this fork
 

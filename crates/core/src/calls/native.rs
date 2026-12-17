@@ -16,7 +16,7 @@ use matrix_sdk::{
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, time::Duration};
 
-pub const MEMBER_EVENT: &str = "org.matrix.msc3401.call.member";
+pub use crate::channels::MEMBER_EVENT;
 pub const KEY_EVENT: &str = "io.element.call.encryption_keys";
 pub const EXPIRY: Duration = Duration::from_secs(120);
 pub const KEEPALIVE: Duration = Duration::from_secs(5);

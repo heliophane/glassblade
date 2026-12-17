@@ -3071,6 +3071,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "glassblade-ffi"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "serde",
+ "serde_json",
+ "tokio",
+ "twayblade-core",
+ "zeroize",
+]
+
+[[package]]
 name = "glib"
 version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"

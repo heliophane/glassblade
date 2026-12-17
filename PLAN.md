@@ -2,8 +2,9 @@
 
 Glassblade is a macOS-only fork of [zerw0/twayblade](https://github.com/zerw0/twayblade).
 Our goal is to offer a native Apple silicon client upstream once it works
-against the existing Rust Matrix services. The fork is at the design stage.
-The inherited GPUI client builds separately and remains intact.
+against the existing Rust Matrix services. The SwiftUI window connects to
+Rust for password, SSO and OAuth sign-in, session restoration, room sync
+and text messaging. The GPUI client remains intact.
 
 ## Decisions
 
@@ -11,25 +12,33 @@ The inherited GPUI client builds separately and remains intact.
   SDK. Use standard navigation and controls. Restrict Liquid Glass to floating
   navigation and control chrome. Never layer glass or put it on message history.
 - Keep sync, networking, rooms, authentication, state and E2EE in Rust. Expose
-  a small typed interface to Swift. The [architecture](docs/architecture/MACOS.md)
-  describes the proposed ownership model and first subscription.
+  a small C ABI to Swift. The [architecture](docs/architecture/MACOS.md)
+  describes ownership, cancellation and the two snapshot streams.
 - Preserve the SDK’s HTTPS discovery and native sliding sync requirements.
-  Use Keychain and encrypted stores. Reuse the native MatrixRTC and LiveKit
-  stack without a web runtime.
+  Use Keychain and encrypted stores. Focus the native client on messaging.
+  Defer calls and keep call controls and media dependencies out of the
+  Swift client. Preserve the inherited call implementation for Twayblade.
 - Keep reusable changes separate from the Mac target. Preserve Twayblade’s
   GPUI client, Linux and Windows code, packaging and release identities.
   Only touch shared GPUI wiring when necessary to decouple a Rust service.
 
 ## Native milestones
 
-All milestones are pending. The evidence below must come from Glassblade.
+The first milestone has [isolated integration evidence](docs/progress/2026-12-15-rust-bridge.md).
+[Browser authentication](docs/progress/2026-12-16-browser-sign-in.md) has
+isolated SSO and OAuth coverage. The user confirmed Mozilla sign-in and
+text messaging. [Image transfers](docs/progress/2026-12-16-image-messages.md)
+have isolated coverage. Device verification, interactive media checks
+and shutdown checks remain open.
+Aim for a responsive window in under two seconds from a cold start on Apple
+silicon. Measure initial presentation separately from account sync. The
+[launch check](DEVELOPMENT.md#launch-timing) gives an offline baseline.
 
 | Milestone | What to demonstrate on macOS |
 | --- | --- |
 | Rust boundary and native window | A SwiftUI window links the Rust adapter on arm64, opens an isolated account, lists rooms and displays the selected timeline. Rapid switching and shutdown leave no stale updates. |
 | Accounts and messaging | Exercise password, OAuth/OIDC and legacy SSO, cancellation, Keychain restoration and logout. Send and receive encrypted messages, verify a device and recover history with a second client. |
 | Conversations | Verify spaces, threads, unread state, attachments, search, pagination and draft preservation with real SDK data. |
-| Calls | Verify encrypted direct and group MatrixRTC calls with Element Call, including microphone, camera, screen sharing and denied permissions. Legacy `m.call.*` is separate. |
 | Mac acceptance and upstream review | Check keyboard and VoiceOver navigation, system appearance, reduced effects and scrolling on hardware. Review packaging and account isolation before distribution. Prepare modular changes for upstream review. |
 
 Use the [setup guide](DEVELOPMENT.md) for Rust checks. Record verification
