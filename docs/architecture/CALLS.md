@@ -1,10 +1,14 @@
 # MatrixRTC calls in Glassblade and Twayblade
 
-[Glassblade](MACOS.md) will reuse Twayblade’s Rust MatrixRTC signalling,
-encrypted key exchange and LiveKit/libwebrtc media. SwiftUI and AppKit will
-present calls through the planned FFI. Keep video in bounded latest-frame
-handles and limit Liquid Glass to floating controls, never the video itself.
-Element Call is an interoperability peer. No web runtime ships in the app.
+Calling is currently **deferred** for [Glassblade](MACOS.md). The native Mac
+adapter (`crates/glassblade-ffi`) disables `crates/core`’s `calls` feature so
+native release builds exclude LiveKit and `libwebrtc` while keeping Matrix
+message encryption. If calls are enabled for Glassblade later, SwiftUI and
+AppKit will reuse Twayblade’s Rust MatrixRTC signalling, encrypted key exchange
+and LiveKit/libwebrtc media through the FFI adapter. Keep video in bounded
+latest-frame handles and limit Liquid Glass to floating controls, never the
+video itself. Element Call is an interoperability peer. No web runtime ships in
+the app.
 
 The sections below describe the inherited Rust implementation and its dated
 verification phases. `MatrixApp` and `Snapshot` refer to the [GPUI app](GPUI.md).

@@ -2,9 +2,11 @@
 
 The [workspace manifest](../Cargo.toml) retains four patches inherited from
 [zerw0/twayblade](https://github.com/zerw0/twayblade). The WebRTC changes
-affect the Rust media library shared with the planned Mac client. The GPUI
-patches serve only the existing Twayblade frontend. Keep native SwiftUI/AppKit
-work outside those patches and preserve third-party licenses and instructions.
+affect `crates/media`, which is used by Twayblade and currently excluded from
+Glassblade’s native adapter (`crates/glassblade-ffi` disables `core`’s `calls`
+feature while calling is deferred). The GPUI patches serve only the existing
+Twayblade frontend. Keep native SwiftUI/AppKit work outside those patches and
+preserve third-party licenses and instructions.
 
 ## LiveKit WebRTC playback gain patch
 

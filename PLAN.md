@@ -3,8 +3,9 @@
 Glassblade is a macOS-only fork of [zerw0/twayblade](https://github.com/zerw0/twayblade).
 Our goal is to offer a native Apple silicon client upstream once it works
 against the existing Rust Matrix services. The SwiftUI window connects to
-Rust for password, SSO and OAuth sign-in, session restoration, room sync
-and text messaging. The GPUI client remains intact.
+Rust for password, SSO and OAuth sign-in, session restoration, room sync,
+text messaging, image viewing and file attachments. The GPUI client remains
+intact.
 
 ## Decisions
 
@@ -26,10 +27,15 @@ and text messaging. The GPUI client remains intact.
 
 The first milestone has [isolated integration evidence](docs/progress/2026-12-15-rust-bridge.md).
 [Browser authentication](docs/progress/2026-12-16-browser-sign-in.md) has
-isolated SSO and OAuth coverage. The user confirmed Mozilla sign-in and
+isolated SSO and OAuth coverage, and the user confirmed Mozilla sign-in and
 text messaging. [Image transfers](docs/progress/2026-12-16-image-messages.md)
-have isolated coverage. Device verification, interactive media checks
-and shutdown checks remain open.
+and [composer shortcuts and file attachments](docs/progress/2026-12-16-composer.md)
+have isolated Synapse and offline Swift coverage, followed by the
+[Twayblade-aligned conversation layout](docs/progress/2026-12-17-conversation-layout.md)
+and [composer focus and hit-target fixes](docs/progress/2026-12-17-composer-focus.md).
+Device verification, encrypted history recovery, independent recipient
+decryption, interactive media/file picker checks, shutdown checks and
+hardware accessibility checks remain open.
 Aim for a responsive window in under two seconds from a cold start on Apple
 silicon. Measure initial presentation separately from account sync. The
 [launch check](DEVELOPMENT.md#launch-timing) gives an offline baseline.

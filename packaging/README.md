@@ -6,10 +6,12 @@ They retain Twayblade’s name, identifiers, icons and release URLs. The native
 cask or update feed. Its signing and distribution remain undecided.
 
 On macOS, `macos/build.sh` creates `Twayblade.app` from the Cargo binary.
-Its existing deployment metadata applies only to that bundle. Building the
-native SwiftUI target will require Apple’s Liquid Glass SDK. Do not publish
-fork builds, push tags or submit changes to upstream package channels without
-explicit authorization.
+Its existing deployment metadata applies only to that bundle. Separately,
+`macos/build-glassblade.sh` builds a local ad hoc signed arm64
+`macos/build/Glassblade.app` bundle using Apple’s macOS 26+ Liquid Glass SDK
+(with no DMG, notarization or release automation). Do not publish fork builds,
+push tags or submit changes to upstream package channels without explicit
+authorization.
 
 ## Upstream packaging reference
 

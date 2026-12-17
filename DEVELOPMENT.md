@@ -68,13 +68,14 @@ Open `macos/Package.swift` and use the Glassblade debug scheme. Rebuild the
 Rust library after Rust changes. SwiftPM looks for it under `target/release`.
 The signed bundle includes its own copy in `Contents/Frameworks`.
 
-Normal startup checks only Glassblade’s account store and Keychain service
-(`dev.glassblade.matrix`). Use an isolated test account. Confirm the discovered
-HTTPS destination before entering a password. Servers can offer Matrix SSO,
-OAuth with PKCE or password login. Browser sign-in opens the system browser
-and waits for a local callback for up to five minutes. Use Cancel in Glassblade
-if you close the browser tab. Sign out from the account menu below the sidebar.
-Device verification and history recovery are pending.
+Normal startup checks only Glassblade’s bundle (`dev.glassblade.mac`),
+account store (`~/Library/Application Support/Glassblade.Glassblade`) and
+Keychain service (`dev.glassblade.matrix`). Use an isolated test account.
+Confirm the discovered HTTPS destination before entering a password. Servers
+can offer Matrix SSO, OAuth with PKCE or password login. Browser sign-in opens
+the system browser and waits for a local callback for up to five minutes. Use
+Cancel in Glassblade if you close the browser tab. Sign out from the account
+menu below the sidebar. Device verification and history recovery are pending.
 
 To prefill the editable server field on a signed-out launch, pass
 `-Homeserver mozilla.org` as a launch argument. This leaves discovery and
@@ -87,12 +88,14 @@ open -n macos/build/Glassblade.app --args --preview
 ```
 
 The left rail filters conversations by Home, Favorites, Rooms or Direct
-Messages. Home lists favorites once at the top. ⌘K focuses toolbar search
-and Return opens the first visible match. ⌘N chooses an existing
-conversation and ⌘I shows details. The star changes Matrix favorites when
-signed in. Preview favorites and all drafts stay in memory. In a live
-conversation, Return sends and Shift-Return inserts a newline. The send
-button and ⌘Return also send.
+Messages. Home groups favorites, rooms and direct messages without repeating
+favorites. ⌘K focuses toolbar search and Return opens the first visible match.
+⌘N chooses an existing conversation and ⌘I toggles the Conversation Info
+inspector. Clicking a room, submitting search or choosing a recipient focuses
+the composer in live rooms while preserving explicit keyboard navigation in the
+sidebar. The star changes Matrix favorites when signed in. Preview favorites
+and all drafts stay in memory. In a live conversation, Return (or keypad Enter)
+sends and Shift-Return inserts a newline. The send button and ⌘Return also send.
 
 Use the paperclip or **+ → Attach File…** to open the system picker. The draft keeps
 one nonempty regular file up to 24 MiB, subject to the homeserver’s

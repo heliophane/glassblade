@@ -1,10 +1,13 @@
 # Glassblade Rust integration checks on macOS
 
 Glassblade inherits these fixtures from [zerw0/twayblade](https://github.com/zerw0/twayblade).
-Run `bash macos/test-integration.sh` for the [native Swift-to-Rust test](../../DEVELOPMENT.md#integration-and-mac-acceptance).
-It uses generated accounts, a dedicated macOS Keychain service and the
-local Synapse instance. The inherited headless checks below exercise Rust
-separately. Neither test path drives SwiftUI controls or real call devices.
+Run `bash macos/test-integration.sh` for the [native Swift-to-Rust messaging and
+attachment check](../../DEVELOPMENT.md#integration-and-mac-acceptance), and
+`bash tests/integration/run.sh glassblade-browser` for the native SSO and OAuth
+browser sign-in checks. Both use generated accounts, dedicated macOS Keychain
+services and the local Synapse / MAS containers. The inherited headless checks
+below exercise Rust separately. Neither test path drives physical SwiftUI
+controls or real call devices.
 
 Use the [Rust environment](../../DEVELOPMENT.md#rust-checks) and local Docker
 with Compose. For the basic encrypted messaging check, run
