@@ -1,4 +1,4 @@
-//! Shared Matrix services for Twayblade and the planned Glassblade Mac client.
+//! Shared Matrix services for Twayblade and the Glassblade Mac client.
 //! Keep protocol state and credentials here. The Swift FFI adapter belongs
 //! outside core, alongside the client that consumes these services.
 #![recursion_limit = "256"]
@@ -6,6 +6,7 @@
 pub mod activity;
 pub mod auth;
 pub mod avatars;
+#[cfg(any(feature = "calls", test))]
 pub mod calls;
 pub mod channels;
 pub mod conversation;
@@ -133,6 +134,10 @@ async fn discover(server: String) -> Result<LoginDiscovery, DiscoveryError> {
         .build()
         .await
         .map_err(|_| DiscoveryError::Connection)?;
+    discover_client(client).await
+}
+
+async fn discover_client(client: Client) -> Result<LoginDiscovery, DiscoveryError> {
     // `.well-known` may point anywhere; never accept a plain-HTTP delegation.
     let homeserver = validate_homeserver(client.homeserver().as_str())
         .map_err(|_| DiscoveryError::InsecureHomeserver)?;

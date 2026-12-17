@@ -1,6 +1,7 @@
 //! Persistent channel kind; signalling/media remain native MatrixRTC.
 use matrix_sdk::ruma::room::RoomType;
 
+pub const MEMBER_EVENT: &str = "org.matrix.msc3401.call.member";
 pub const VOICE_ROOM_TYPE: &str = "com.twayblade.voice";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

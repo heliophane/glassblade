@@ -1,17 +1,20 @@
 # Glassblade verification status
 
-Glassblade targets Apple silicon running macOS with Liquid Glass. Only the
-inherited Rust workspace is available for compilation. See the [progress
+Glassblade targets Apple silicon running macOS with Liquid Glass. The SwiftUI
+app links the Rust Matrix adapter. See the [progress
 notes](../progress/README.md) for individual runs and the [roadmap](../../PLAN.md)
 for acceptance criteria.
 
 | Area | Native Mac status |
 | --- | --- |
-| SwiftUI/AppKit target and FFI | Planned. No Swift build or bridge tests yet. |
-| Native navigation and Liquid Glass | Pending. Check floating controls, legibility, focus, VoiceOver and reduced effects on hardware. |
-| Matrix services through Swift | Pending. Repeat sign-in, session restore, encrypted messaging, spaces and threads through the bridge. |
-| MatrixRTC | Pending. Test encrypted direct and group calls with a peer and verify actual Mac devices and permissions. |
-| Distribution | No native Glassblade bundle, update channel or installation tests. |
+| SwiftUI/AppKit target and FFI | Arm64 SwiftUI app with a bundled Rust dynamic library. |
+| Native navigation and Liquid Glass | Split view, search, conversation info and floating composer. Hardware accessibility checks pending. |
+| Matrix services through Swift | Local Synapse and Keychain test covers password login, room switching, favorites, encrypted send, restore and logout. Independent recipient, recovery, spaces and threads pending. |
+| Native browser login | Local SSO and OAuth with S256 PKCE, cancellation, retry, restoration and logout passed. The user confirmed Mozilla sign-in and sending text. |
+| Images | Native tests loaded an incoming unencrypted image and sent and reopened a captioned image in an encrypted room. The user confirmed images are visible. Independent encrypted receipt remains unverified. |
+| Composer | Hosted tests cover Return, Shift-Return and control alignment. The native client sent a captioned document through isolated Synapse. Manual file picker and accessibility checks remain pending. |
+| MatrixRTC | Deferred. The native release excludes the call media stack. |
+| Distribution | Local ad hoc signed bundle only. No update channel or installation tests. |
 
 ## Twayblade evidence from 2026-11-15
 

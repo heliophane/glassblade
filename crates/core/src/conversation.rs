@@ -491,7 +491,7 @@ fn message_content(msgtype: &MessageType) -> (MessageKind, String, Option<Attach
     match msgtype {
         MessageType::Emote(message) => (MessageKind::Emote, message.body.clone(), None),
         MessageType::Notice(message) => (MessageKind::Notice, message.body.clone(), None),
-        // An image's body is its caption, when it has one besides the filename.
+        // Keep explicit media captions separate from the fallback filename.
         MessageType::Image(message) => (
             MessageKind::Image,
             message.caption().unwrap_or_default().to_owned(),
@@ -502,17 +502,15 @@ fn message_content(msgtype: &MessageType) -> (MessageKind, String, Option<Attach
         ),
         MessageType::File(message) => (
             MessageKind::File,
-            String::new(),
+            message.caption().unwrap_or_default().to_owned(),
             attachment(
                 message.filename(),
                 message.info.as_ref().and_then(|i| i.size),
             ),
         ),
-        // Until inline playback exists (post-1.0), audio and video are files to save,
-        // not text: their `body` is only a filename or caption.
         MessageType::Audio(message) => (
             MessageKind::File,
-            String::new(),
+            message.caption().unwrap_or_default().to_owned(),
             attachment(
                 message.filename(),
                 message.info.as_ref().and_then(|i| i.size),
@@ -520,7 +518,7 @@ fn message_content(msgtype: &MessageType) -> (MessageKind, String, Option<Attach
         ),
         MessageType::Video(message) => (
             MessageKind::File,
-            String::new(),
+            message.caption().unwrap_or_default().to_owned(),
             attachment(
                 message.filename(),
                 message.info.as_ref().and_then(|i| i.size),
@@ -1088,13 +1086,12 @@ mod tests {
             }))
             .expect("SDK attachment fixture");
             let (kind, body, attachment) = message_content(&content);
-            // An image keeps its caption as text; other files are only files.
-            let caption = if kind == MessageKind::Image {
-                "sample caption"
-            } else {
-                ""
-            };
-            assert!(kind == expected && body == caption);
+            assert!(kind == expected && body == "sample caption");
+            let uncaptioned: MessageType = serde_json::from_value(serde_json::json!({
+                "msgtype":msgtype, "body":"sample.bin", "url":"mxc://example.invalid/sample"
+            }))
+            .expect("SDK attachment without caption");
+            assert!(message_content(&uncaptioned).1.is_empty());
             let attachment = attachment.expect("attachment metadata");
             assert!(attachment.filename == "sample.bin" && attachment.size == Some(2048));
         }

@@ -23,7 +23,7 @@ pub struct OAuthLogin {
     record: SavedSession,
     listener: Loopback,
     state: CsrfToken,
-    url: Url,
+    pub(super) url: Url,
     recovery: Option<Account>,
 }
 
@@ -37,18 +37,20 @@ impl OAuthLogin {
             account.recovery_context()?,
             account.homeserver(),
             Some(account),
+            "Twayblade desktop",
         )
         .await
     }
 
     async fn begin_in(context: AuthContext, homeserver: String) -> Result<Self, AuthError> {
-        Self::begin_attempt(context, homeserver, None).await
+        Self::begin_attempt(context, homeserver, None, "Twayblade desktop").await
     }
 
-    async fn begin_attempt(
+    pub(super) async fn begin_attempt(
         context: AuthContext,
         homeserver: String,
         recovery: Option<Account>,
+        device: &'static str,
     ) -> Result<Self, AuthError> {
         let homeserver = super::validate_homeserver(&homeserver).map_err(|_| AuthError::OAuth)?;
         let listener = Loopback::bind().await?;
@@ -81,7 +83,7 @@ impl OAuthLogin {
             }],
             Localized::new(homeserver, []),
         );
-        metadata.client_name = Some(Localized::new("Twayblade desktop".to_owned(), []));
+        metadata.client_name = Some(Localized::new(device.to_owned(), []));
         let metadata = Raw::new(&metadata).map_err(|_| AuthError::OAuth)?;
         let result = client
             .oauth()

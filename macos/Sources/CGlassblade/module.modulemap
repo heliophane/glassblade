@@ -1,0 +1,5 @@
+module CGlassblade {
+    header "Glassblade.h"
+    link "glassblade_ffi"
+    export *
+}

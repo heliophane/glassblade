@@ -6,6 +6,11 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
+[features]
+default = ["calls"]
+calls = ["dep:twayblade-media"]
+local-fixture = []
+
 [dependencies]
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 mime = "=0.3.17"
@@ -29,7 +34,7 @@ twayblade-platform = { path = "../platform" }
 
 base64 = "=0.22.1"
 getrandom = "=0.4.3"
-twayblade-media = { path = "../media" }
+twayblade-media = { path = "../media", optional = true }
 
 [dev-dependencies]
 twayblade-media = { path = "../media", features = ["evidence"] }
