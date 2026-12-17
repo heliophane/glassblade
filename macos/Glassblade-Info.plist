@@ -4,6 +4,7 @@
 <dict>
     <key>CFBundleExecutable</key><string>Glassblade</string>
     <key>CFBundleIdentifier</key><string>dev.glassblade.mac</string>
+    <key>CFBundleIconFile</key><string>Glassblade.icns</string>
     <key>CFBundleName</key><string>Glassblade</string>
     <key>CFBundleDisplayName</key><string>Glassblade</string>
     <key>CFBundlePackageType</key><string>APPL</string>

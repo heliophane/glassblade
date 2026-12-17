@@ -1,6 +1,21 @@
-# Glassblade
+<p align="center">
+  <img src="macos/Glassblade.png" width="128" height="128" alt="">
+</p>
 
-**Glassblade** is a native **macOS Matrix client for Apple silicon**, built with **SwiftUI, AppKit, and Apple’s Liquid Glass** (macOS 26+) on top of a **Rust Matrix core** (`matrix-sdk` / `matrix-sdk-ui`).
+<h1 align="center">Glassblade</h1>
+
+Glassblade is a native Matrix client for Apple silicon Macs running macOS 26 or later. It pairs a SwiftUI and AppKit interface with a Rust Matrix core.
+
+![Glassblade in light mode with the conversation sidebar, General room timeline and message composer](docs/glassblade/conversation.png)
+
+<details>
+<summary>View Conversation Info in dark mode</summary>
+
+![Glassblade in dark mode with the General room topic and member list open beside the timeline](docs/glassblade/inspector.png)
+
+</details>
+
+Both screenshots show the native Mac app running with `--preview` and sample conversations.
 
 > [!NOTE]
 > Glassblade is an active development build, not a finished 1.0 release. Use isolated test accounts while trying it out. Device verification and encrypted history recovery are not implemented yet.
@@ -140,7 +155,7 @@ crates/
   app/                  Inherited Twayblade GPUI client (preserved intact)
   media/                Inherited LiveKit/libwebrtc media crate (used by Twayblade calls)
 tests/integration/      Local Docker Synapse, MAS, and Element Call test fixtures
-docs/                   Architecture, verification status, progress notes, Twayblade screenshots
+docs/                   Architecture, verification status, progress notes, Glassblade and Twayblade screenshots
 packaging/              Inherited Twayblade Linux, Windows, macOS, and Nix packaging inputs
 vendor/                 Inherited Cargo dependency patches (LiveKit gain, GPUI fixes)
 ```
