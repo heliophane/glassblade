@@ -35,6 +35,18 @@ is part of the Swift target.
 | FFI adapter | Own Rust tasks and opaque handles, translate typed commands and results, bound delivery, cancel subscriptions and release resources |
 | SwiftUI and AppKit | Window lifecycle, selection, drafts, menus, user-facing errors, focus, accessibility and rendering on the main actor |
 
+### Native target map
+
+| Path | Role |
+| --- | --- |
+| [Glassblade.h](../../macos/Sources/CGlassblade/Glassblade.h) | Public C ABI (`gb_open`, discovery/auth, selection, text/attachment sends, `GBPreview`, event polling, teardown) |
+| [crates/glassblade-ffi](../../crates/glassblade-ffi) | Tokio engine, bounded command/event queues, room/timeline projections, image preview and upload tasks |
+| [GlassbladeApp.swift](../../macos/Sources/Glassblade/GlassbladeApp.swift) | App entry point (`--preview`, `-Homeserver`), `NavigationSplitView`, toolbar search, `RoomHeader`, `.inspector` |
+| [MatrixSession.swift](../../macos/Sources/Glassblade/MatrixSession.swift), [MatrixBridge.swift](../../macos/Sources/Glassblade/MatrixBridge.swift) | Account/bridge lifecycle, background `gb_next` event loop, safe `gb_free` teardown |
+| [Workspace.swift](../../macos/Sources/Glassblade/Workspace.swift), [Sidebar.swift](../../macos/Sources/Glassblade/Sidebar.swift), [NewMessage.swift](../../macos/Sources/Glassblade/NewMessage.swift) | Main-actor workspace state, filter rail, Home/Favorites/Rooms/DM sections, `ConversationInfo`, room switcher |
+| [Conversation.swift](../../macos/Sources/Glassblade/Conversation.swift), [MessageEditor.swift](../../macos/Sources/Glassblade/MessageEditor.swift), [TimelinePicture.swift](../../macos/Sources/Glassblade/TimelinePicture.swift), [Images.swift](../../macos/Sources/Glassblade/Images.swift) | Grouped message timeline, AppKit `NSTextView` live composer, inline image previews, still-image viewer, file/clipboard attachment prep |
+| [AccountView.swift](../../macos/Sources/Glassblade/AccountView.swift) | Homeserver discovery, SSO/OAuth/password sign-in flow, sidebar account menu and sign-out confirmation |
+
 ## Account and subscription lifetime
 
 1. A [MatrixSession](../../macos/Sources/Glassblade/MatrixSession.swift) starts
@@ -87,7 +99,7 @@ feature by default for the GPUI client. The standalone Mac adapter disables
 that feature so its release build excludes LiveKit and libwebrtc while
 retaining Matrix SDK message encryption.
 
-## Image messages
+## Composer, images, and attachments
 
 The timeline carries the SDK item ID, image or sticker kind, optional
 filename and caption. Swift requests pixels for visible rows separately.
@@ -97,28 +109,62 @@ Swift frees the handle once the read and cancellation callbacks finish.
 At most three requests run concurrently. Room changes drop pending reads.
 Both sides check the account and room selection before applying results.
 The SDK handles authenticated media retrieval and decryption. Core limits
-inline previews to 512 pixels on the long edge. Clicking a photo requests
-the viewer’s larger still image, capped at 4,096 pixels.
+inline previews to 512 pixels on the long edge. Clicking a photo opens the
+still-image viewer sheet, which requests a larger still capped at 4,096
+pixels with Fit and Actual Size controls.
 
-The live composer uses NSTextView for standard text editing and image paste.
-Return sends from this editor and Shift-Return inserts a newline. The system
-file picker supplies a security-scoped URL. A worker checks the opened file,
-copies at most 24 MiB of selected data and releases access. Each room draft
-can hold one selected file or converted clipboard PNG, plus an optional
-thumbnail. Reading, conversion and transfer run off the main actor.
+The live composer uses an AppKit `NSTextView`
+([MessageEditor.swift](../../macos/Sources/Glassblade/MessageEditor.swift))
+spanning the full 40-point input field with internal text insets; the
+enclosing scroll view redirects background hits to the editor while leaving
+scrollbar handling intact. Return or keypad Enter sends without repeating on
+key hold, Shift-Return inserts a newline, and marked text remains with the
+input method. Clicking a room, submitting toolbar search, or choosing a
+recipient requests composer focus in live rooms while preserving explicit
+keyboard navigation in the sidebar.
 
-An explicit send passes the basename, bytes and optional caption to the
-adapter, which admits one upload at a time for the selected SDK conversation.
-Core sanitizes the filename, checks the homeserver limit and prepares media.
-A successful queue acknowledgement clears the submitted attachment and
-unchanged text. Later edits survive. The SDK owns delivery and encryption.
+The composer supports both file attachments and pasted images:
+
+- The paperclip button or **+ → Attach File…** opens the system file picker,
+  supplying a security-scoped URL. A background worker validates the open
+  file descriptor, copies at most 24 MiB of nonempty regular file bytes
+  while preserving original bytes and metadata, and releases security-scoped
+  access.
+- ⌘V in the editor or **+ → Paste Image** converts PNG, TIFF or JPEG
+  clipboard data to PNG off the main actor (bounded to 96 MiB clipboard
+  input, 8,192 pixels per side, 16,777,216 total pixels and 24 MiB PNG
+  output).
+- Each room draft holds at most one pending file or pasted image with an
+  optional thumbnail and remove control; draft text becomes the caption.
+
+An explicit send passes the basename, bytes and optional caption through
+`gb_send_attachment`, which admits one upload at a time pinned to the
+selected SDK conversation. Core sanitizes the filename, checks the
+homeserver upload limit, preserves explicit file/audio/video captions in
+timeline snapshots and prepares media. A successful queue acknowledgement
+clears the submitted attachment and unchanged text while preserving later
+edits. The SDK owns delivery and encryption.
 
 ## Native window and materials
 
 Use a SwiftUI `NavigationSplitView` for room navigation and conversation
-detail. Prefer native toolbars, menus, sheets and `.searchable`. Use AppKit
-when the window, responder chain or text input needs it. Keep long timelines
-virtualized and preserve the visible message when older history loads.
+detail, aligned with Twayblade’s conversation hierarchy:
+
+- **Sidebar:** A left filter rail switches between **Home**, **Favorites**,
+  **Rooms** and **Direct Messages** (until Matrix space hierarchy is exposed
+  through the adapter). Home groups favorites, rooms and direct messages
+  without repeating favorites. An account menu below the list shows the
+  current user, sync state and sign-out confirmation.
+- **Conversation detail:** A `RoomHeader` shows the room title, favorite
+  toggle, member count (capped at 256), topic, confirmed encryption lock
+  and an inspector toggle (`⌘I`). `ConversationInfo` uses SwiftUI’s
+  `.inspector` column.
+- **Timeline and composer:** Messages use a lazy vertical stack with stable
+  identities, grouped rounded bubbles (within five minutes on the same day),
+  top-aligned avatars, colored sender names and membership notices. The
+  floating composer bar and jump-to-latest button share a
+  `GlassEffectContainer`. Keep long timelines virtualized and preserve the
+  visible message when older history loads.
 
 | Surface | Treatment |
 | --- | --- |

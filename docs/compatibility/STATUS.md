@@ -7,14 +7,14 @@ for acceptance criteria.
 
 | Area | Native Mac status |
 | --- | --- |
-| SwiftUI/AppKit target and FFI | Arm64 SwiftUI app with a bundled Rust dynamic library. |
-| Native navigation and Liquid Glass | Split view, search, conversation info and floating composer. Hardware accessibility checks pending. |
-| Matrix services through Swift | Local Synapse and Keychain test covers password login, room switching, favorites, encrypted send, restore and logout. Independent recipient, recovery, spaces and threads pending. |
+| SwiftUI/AppKit target and FFI | Arm64 SwiftUI app (`dev.glassblade.mac`) with a bundled `libglassblade_ffi.dylib`. 21 offline Swift tests pass (2 opt-in integration tests skipped). |
+| Native navigation and Liquid Glass | Split view, Twayblade-aligned filter rail (Home, Favorites, Rooms, Direct Messages), grouped room sections, room header, `.inspector` details, grouped messages and floating glass composer. Warm offline preview launch measured at 679 ms; cold-start, visual and hardware accessibility checks pending. |
+| Matrix services through Swift | Local Synapse and Keychain test covers password login, room switching, favorites, encrypted send, restore and logout. Independent recipient, verification, recovery, spaces, threads and history pagination pending. |
 | Native browser login | Local SSO and OAuth with S256 PKCE, cancellation, retry, restoration and logout passed. The user confirmed Mozilla sign-in and sending text. |
 | Images | Native tests loaded an incoming unencrypted image and sent and reopened a captioned image in an encrypted room. The user confirmed images are visible. Independent encrypted receipt remains unverified. |
-| Composer | Hosted tests cover Return, Shift-Return and control alignment. The native client sent a captioned document through isolated Synapse. Manual file picker and accessibility checks remain pending. |
-| MatrixRTC | Deferred. The native release excludes the call media stack. |
-| Distribution | Local ad hoc signed bundle only. No update channel or installation tests. |
+| Composer | Hosted AppKit/SwiftUI tests cover Return/Shift-Return, key repeat, control alignment (350/700 pt), full-field hit targets and table-to-composer focus handoff. The native client sent a captioned document and screenshot through isolated Synapse. Manual file picker, sidebar click, IME and accessibility checks remain pending. |
+| MatrixRTC | Deferred. `crates/glassblade-ffi` disables `core`’s `calls` feature so native builds exclude LiveKit and `libwebrtc`. |
+| Distribution | Local ad hoc signed bundle (`macos/build/Glassblade.app`) only. No signing/notarization, DMG, Homebrew cask, update channel or installation tests. |
 
 ## Twayblade evidence from 2026-11-15
 

@@ -7,8 +7,9 @@ belongs in the SwiftUI/AppKit target. Avoid GPUI changes unless extracting a
 shared Rust service requires minimal wiring.
 
 Upstream replaced its previous SwiftUI and Iced clients in November 2026.
-The earlier Swift bindings are absent from this tree. The new Mac design
-uses the Rust core directly through a separate, planned FFI adapter.
+The earlier Swift bindings are absent from this tree. The new Mac client
+uses the Rust core directly through a separate C FFI adapter
+([`crates/glassblade-ffi`](../../crates/glassblade-ffi)).
 
 GPUI Kit 0.9.1 is pinned. It supplies the matching GPUI snapshot, controls, semantic
 themes, icons, text input, selectable text and virtual message scrolling. Cargo.lock
