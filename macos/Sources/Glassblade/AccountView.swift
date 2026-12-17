@@ -11,10 +11,10 @@ struct SignIn: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Image(systemName: "bubble.left.and.bubble.right.fill")
-                    .font(.system(size: 48))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(.tint)
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 96, height: 96)
                     .accessibilityHidden(true)
                 Text("Sign in to Matrix").font(.largeTitle.bold())
                 if let phase = session.browserPhase {

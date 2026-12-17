@@ -11,6 +11,7 @@ Swift bindings or Liquid Glass.
 
 ## Glassblade changes
 
+- [2026-12-17 · Native app icon and screenshots](2026-12-17-native-icon.md)
 - [2026-12-17 · README and documentation refresh](2026-12-17-documentation-refresh.md)
 - [2026-12-17 · Composer focus and click targets](2026-12-17-composer-focus.md)
 - [2026-12-17 · Twayblade conversation layout](2026-12-17-conversation-layout.md)
