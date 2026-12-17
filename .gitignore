@@ -53,6 +53,7 @@ recovery_key*
 *.swo
 
 # Generated Swift bindings, native build products and development app bundles.
+/dist/
 /macos/.build/
 /macos/Generated/
 /macos/build/
