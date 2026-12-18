@@ -11,6 +11,7 @@ Swift bindings or Liquid Glass.
 
 ## Glassblade changes
 
+- [2026-12-18 · Green outgoing message bubbles](2026-12-18-green-bubbles.md)
 - [2026-12-17 · Native macOS DMG packaging and Homebrew tap](2026-12-17-macos-packaging-homebrew.md)
 - [2026-12-17 · Native app icon and screenshots](2026-12-17-native-icon.md)
 - [2026-12-17 · README and documentation refresh](2026-12-17-documentation-refresh.md)

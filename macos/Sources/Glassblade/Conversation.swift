@@ -151,7 +151,7 @@ private struct MessageRow: View {
                                     )
                                     .fill(
                                         message.isMine
-                                            ? Color.accentColor : Color(nsColor: .quaternaryLabelColor)
+                                            ? Color.outgoingBubble : Color(nsColor: .quaternaryLabelColor)
                                     )
                                     .scaleEffect(x: message.isMine ? -1 : 1)
                                 }
@@ -380,4 +380,9 @@ struct DraftBar: View {
         .padding(.horizontal, 6)
         .glassEffect(.regular, in: .rect(cornerRadius: 13))
     }
+}
+
+extension Color {
+    /// Fill for the current user's message bubbles (#249E5C).
+    static let outgoingBubble = Color(red: 0x24 / 255, green: 0x9E / 255, blue: 0x5C / 255)
 }
