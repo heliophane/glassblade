@@ -30,6 +30,14 @@ GBImageData gb_preview_read(const GBClient *, const GBPreview *, uint64_t epoch,
 void gb_preview_cancel(const GBPreview *);
 void gb_preview_free(GBPreview *);
 bool gb_favorite(const GBClient *, uint64_t epoch, uint64_t request, const char *room, bool value);
+bool gb_security_refresh(const GBClient *, uint64_t epoch, uint64_t request);
+bool gb_security_verify_self(const GBClient *, uint64_t epoch, uint64_t request);
+bool gb_security_verify_device(const GBClient *, uint64_t epoch, uint64_t request, const char *device);
+bool gb_security_accept(const GBClient *, uint64_t epoch, uint64_t request);
+bool gb_security_confirm(const GBClient *, uint64_t epoch, uint64_t request);
+bool gb_security_cancel(const GBClient *, uint64_t epoch, uint64_t request, bool mismatch);
+bool gb_security_recover(const GBClient *, uint64_t epoch, uint64_t request, const char *key);
+bool gb_security_setup_backup(const GBClient *, uint64_t epoch, uint64_t request);
 bool gb_logout(const GBClient *, uint64_t epoch);
 // One background reader. Free each owned JSON string once. NULL ends the stream.
 char *gb_next(const GBClient *);

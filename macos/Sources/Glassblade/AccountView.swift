@@ -135,17 +135,44 @@ struct SignIn: View {
 struct AccountMenu: View {
     let workspace: Workspace
     let logout: () -> Void
+    let openSettings: (SettingsTab?) -> Void
     @ViewState private var confirming = false
 
     var body: some View {
         Menu {
             Text(workspace.user)
+            if workspace.security.hasIncomingRequest {
+                Button("Review Verification Request…", systemImage: "lock.shield") {
+                    openSettings(.encryption)
+                }
+            } else if workspace.security.ready && !workspace.security.verified {
+                Button("Verify Session…", systemImage: "lock.shield") {
+                    openSettings(.encryption)
+                }
+            }
+            Button("Settings…", systemImage: "gearshape") {
+                openSettings(nil)
+            }
+            Divider()
             Button("Sign Out…", role: .destructive) { confirming = true }
         } label: {
             HStack {
                 Image(systemName: "person.crop.circle").font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(workspace.user).lineLimit(1)
+                    HStack(spacing: 4) {
+                        Text(workspace.user).lineLimit(1)
+                        if workspace.security.ready {
+                            Image(
+                                systemName: workspace.security.verified
+                                    ? "checkmark.shield" : "exclamationmark.shield"
+                            )
+                            .font(.caption)
+                            .foregroundStyle(workspace.security.verified ? .green : .orange)
+                            .accessibilityLabel(
+                                workspace.security.verified
+                                    ? "Session verified" : "Session not verified")
+                        }
+                    }
                     Text(workspace.sync.title).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()

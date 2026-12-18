@@ -39,13 +39,14 @@ is part of the Swift target.
 
 | Path | Role |
 | --- | --- |
-| [Glassblade.h](../../macos/Sources/CGlassblade/Glassblade.h) | Public C ABI (`gb_open`, discovery/auth, selection, text/attachment sends, `GBPreview`, event polling, teardown) |
-| [crates/glassblade-ffi](../../crates/glassblade-ffi) | Tokio engine, bounded command/event queues, room/timeline projections, image preview and upload tasks |
-| [GlassbladeApp.swift](../../macos/Sources/Glassblade/GlassbladeApp.swift) | App entry point (`--preview`, `-Homeserver`), `NavigationSplitView`, toolbar search, `RoomHeader`, `.inspector` |
+| [Glassblade.h](../../macos/Sources/CGlassblade/Glassblade.h) | Public C ABI (`gb_open`, discovery/auth, selection, text/attachment sends, `GBPreview`, security/verification commands, event polling, teardown) |
+| [crates/glassblade-ffi](../../crates/glassblade-ffi) | Tokio engine, bounded command/event queues, room/timeline/security projections, image preview and upload tasks |
+| [GlassbladeApp.swift](../../macos/Sources/Glassblade/GlassbladeApp.swift) | App entry point (`--preview`, `-Homeserver`), `NavigationSplitView`, toolbar search, `RoomHeader`, `.inspector`, `Settings` scene, verification notice |
 | [MatrixSession.swift](../../macos/Sources/Glassblade/MatrixSession.swift), [MatrixBridge.swift](../../macos/Sources/Glassblade/MatrixBridge.swift) | Account/bridge lifecycle, background `gb_next` event loop, safe `gb_free` teardown |
 | [Workspace.swift](../../macos/Sources/Glassblade/Workspace.swift), [Sidebar.swift](../../macos/Sources/Glassblade/Sidebar.swift), [NewMessage.swift](../../macos/Sources/Glassblade/NewMessage.swift) | Main-actor workspace state, filter rail, Home/Favorites/Rooms/DM sections, `ConversationInfo`, room switcher |
 | [Conversation.swift](../../macos/Sources/Glassblade/Conversation.swift), [MessageEditor.swift](../../macos/Sources/Glassblade/MessageEditor.swift), [TimelinePicture.swift](../../macos/Sources/Glassblade/TimelinePicture.swift), [Images.swift](../../macos/Sources/Glassblade/Images.swift) | Grouped message timeline, AppKit `NSTextView` live composer, inline image previews, still-image viewer, file/clipboard attachment prep |
-| [AccountView.swift](../../macos/Sources/Glassblade/AccountView.swift) | Homeserver discovery, SSO/OAuth/password sign-in flow, sidebar account menu and sign-out confirmation |
+| [SettingsView.swift](../../macos/Sources/Glassblade/SettingsView.swift), [Preferences.swift](../../macos/Sources/Glassblade/Preferences.swift) | Native Settings window (`⌘,`), outgoing message bubble color preferences, SAS emoji and recovery-key session verification |
+| [AccountView.swift](../../macos/Sources/Glassblade/AccountView.swift) | Homeserver discovery, SSO/OAuth/password sign-in flow, sidebar account menu, verification status and sign-out confirmation |
 
 ## Account and subscription lifetime
 
@@ -60,11 +61,14 @@ is part of the Swift target.
    16 entries preserve commands and ordered replies. A full command queue
    rejects new work. The latest room selection supersedes pending selections.
    The [engine](../../crates/glassblade-ffi/src/engine.rs) uses two Tokio
-   workers and subscribes to core’s room and conversation streams.
-3. Separate latest-value channels carry complete room and selected timeline
-   snapshots. The adapter projects up to 2,048 text conversations, looks up
-   previews for the leading 32 with a 250 ms budget, and includes up to 300
-   recent timeline items and 256 members. Older history paging is pending.
+   workers and subscribes to core’s room, conversation and security streams.
+3. Separate latest-value channels carry complete room, selected timeline and
+   security snapshots. The adapter projects up to 2,048 text conversations, looks up
+   previews for the leading 32 with a 250 ms budget, includes up to 300
+   recent timeline items and 256 members, and projects up to 128 signed-in
+   sessions plus the active SAS emoji verification flow. Older history paging is pending.
+   One-time generated recovery keys travel only on the ordered reply channel
+   and never enter snapshots.
 4. One background [reader](../../macos/Sources/Glassblade/MatrixBridge.swift)
    blocks in `gb_next`, decodes each owned JSON event and releases it once
    with `gb_string_free`. Swift applies presentation state on the main actor.

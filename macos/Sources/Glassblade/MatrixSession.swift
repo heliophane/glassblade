@@ -74,6 +74,7 @@ final class MatrixSession {
         }
         pump = nil
         client = nil
+        workspace?.acknowledgeRecoveryKey()
         workspace = nil
         busy = false
         browserPhase = nil
@@ -124,6 +125,7 @@ final class MatrixSession {
 
     func logout() {
         guard let workspace, !busy else { return }
+        workspace.acknowledgeRecoveryKey()
         busy = client?.logout(workspace.epoch) == true
         if !busy { workspace.failure = .logout }
     }
@@ -131,6 +133,7 @@ final class MatrixSession {
     private func receive(_ event: BridgeEvent, from bridge: MatrixBridge) {
         switch event {
         case .signedOut:
+            workspace?.acknowledgeRecoveryKey()
             workspace = nil
             resolvedServer = nil
             failure = nil
@@ -163,6 +166,9 @@ final class MatrixSession {
             busy = false
         case .rooms(let rooms): workspace?.apply(rooms)
         case .timeline(let timeline): workspace?.apply(timeline)
+        case .security(let security): workspace?.apply(security)
+        case .recoveryKey(let epoch, let ticket, let key):
+            workspace?.applyRecoveryKey(epoch, ticket, key)
         case .result(let epoch, let ticket, let error): workspace?.finish(epoch, ticket, error)
         }
     }

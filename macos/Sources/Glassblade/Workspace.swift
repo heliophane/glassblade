@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Observation
@@ -151,6 +152,10 @@ enum ConversationFilter: String, CaseIterable {
     case direct = "Direct Messages"
 }
 
+enum SecurityActionKind: Sendable {
+    case refresh, verifySelf, verifyDevice, accept, confirm, cancel, recover, setupBackup
+}
+
 @MainActor @Observable
 final class Workspace {
     private(set) var rooms: [Room]
@@ -160,9 +165,17 @@ final class Workspace {
     var isLive: Bool { bridge != nil }
     private(set) var sync = SyncStatus.connecting
     private(set) var timeline: TimelineUpdate?
+    private(set) var security: SecurityUpdate
     private(set) var generation: UInt64 = 0
     private(set) var limited = false
     var failure: BridgeFailure?
+    var securityError: BridgeFailure?
+    private(set) var generatedRecoveryKey: String?
+    private(set) var recoveryCompletedCount = 0
+    private var pendingSecurity: [UInt64: SecurityActionKind] = [:]
+    var securityBusy: Bool { !pendingSecurity.isEmpty }
+    private var dismissedVerificationFlow: String?
+    private var verificationBannerDismissed = false
     private var request: UInt64 = 0
     @ObservationIgnored private var pending: [UInt64: (Draft, String, UUID?)] = [:]
 
@@ -185,6 +198,7 @@ final class Workspace {
         self.bridge = bridge
         self.epoch = epoch
         self.user = user
+        self.security = (bridge == nil && epoch == 0) ? .previewSample() : .initial(epoch: epoch)
         // Offline sample order only. Live conversation ordering belongs to Rust.
         self.rooms = rooms
         selection = rooms.first.map { .room($0.id) }
@@ -263,6 +277,182 @@ final class Workspace {
         timeline = update
     }
 
+    var visibleVerification: SecurityVerification? {
+        guard let flow = security.verification else { return nil }
+        if flow.phase == .cancelled { return nil }
+        if flow.phase == .done && dismissedVerificationFlow == flow.flow { return nil }
+        return flow
+    }
+
+    var verificationWasCancelled: Bool {
+        security.verification?.phase == .cancelled
+    }
+
+    var showsVerificationBanner: Bool {
+        guard security.ready, isLive || epoch > 0 else { return false }
+        if security.hasIncomingRequest { return true }
+        return !security.verified && !verificationBannerDismissed
+    }
+
+    func apply(_ update: SecurityUpdate) {
+        guard update.epoch == epoch else { return }
+        if update.verification?.flow != dismissedVerificationFlow {
+            dismissedVerificationFlow = nil
+        }
+        security = update
+    }
+
+    func applyRecoveryKey(_ account: UInt64, _ ticket: UInt64, _ key: String) {
+        guard account == epoch else { return }
+        _ = pendingSecurity.removeValue(forKey: ticket)
+        securityError = nil
+        generatedRecoveryKey = key
+    }
+
+    func refreshSecurity() {
+        guard let bridge else { return }
+        _ = sendSecurity(.refresh) { bridge.refreshSecurity(epoch, $0) }
+    }
+
+    func verifySelf() {
+        dismissedVerificationFlow = nil
+        if let bridge {
+            _ = sendSecurity(.verifySelf) { bridge.verifySelf(epoch, $0) }
+        } else {
+            setPreviewVerification(phase: .emojis, emojis: Self.previewEmojis)
+        }
+    }
+
+    func verifyDevice(_ deviceID: String) {
+        dismissedVerificationFlow = nil
+        if let bridge {
+            _ = sendSecurity(.verifyDevice) { bridge.verifyDevice(epoch, $0, deviceID) }
+        } else {
+            setPreviewVerification(phase: .emojis, emojis: Self.previewEmojis)
+        }
+    }
+
+    func acceptVerification() {
+        if let bridge {
+            _ = sendSecurity(.accept) { bridge.acceptVerification(epoch, $0) }
+        } else {
+            setPreviewVerification(phase: .emojis, emojis: Self.previewEmojis)
+        }
+    }
+
+    func confirmVerification() {
+        if let bridge {
+            _ = sendSecurity(.confirm) { bridge.confirmVerification(epoch, $0) }
+        } else {
+            let devices = security.devices.map { device in
+                device.current
+                    ? SecurityDevice(
+                        id: device.id, name: device.name, verified: true, signed: true,
+                        current: true)
+                    : device
+            }
+            security = SecurityUpdate(
+                epoch: epoch, ready: true, failed: false, hasIdentity: true, verified: true,
+                backupExists: security.backupExists, recoveryEnabled: security.recoveryEnabled,
+                devices: devices, limited: false,
+                verification: SecurityVerification(
+                    flow: "preview-flow", otherUser: "@you:preview.local", isSelf: true,
+                    incoming: false, phase: .done, emojis: []))
+        }
+    }
+
+    func cancelVerification(mismatch: Bool = false) {
+        if let bridge {
+            _ = sendSecurity(.cancel) { bridge.cancelVerification(epoch, $0, mismatch: mismatch) }
+        } else {
+            setPreviewVerification(phase: .cancelled, emojis: [])
+        }
+    }
+
+    @discardableResult
+    func recover(withKey key: String) -> Bool {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        if let bridge {
+            return sendSecurity(.recover) { bridge.recoverSecurity(epoch, $0, trimmed) }
+        }
+        let devices = security.devices.map { device in
+            device.current
+                ? SecurityDevice(
+                    id: device.id, name: device.name, verified: true, signed: true, current: true)
+                : device
+        }
+        securityError = nil
+        recoveryCompletedCount += 1
+        security = SecurityUpdate(
+            epoch: epoch, ready: true, failed: false, hasIdentity: true, verified: true,
+            backupExists: true, recoveryEnabled: true, devices: devices, limited: false,
+            verification: security.verification)
+        return true
+    }
+
+    func setupBackup() {
+        if let bridge {
+            _ = sendSecurity(.setupBackup) { bridge.setupBackup(epoch, $0) }
+        } else {
+            generatedRecoveryKey = "EsTx PREVIEW RECOVERY KEY 1234"
+        }
+    }
+
+    func acknowledgeRecoveryKey(pasteboard: NSPasteboard = .general) {
+        if let key = generatedRecoveryKey, pasteboard.string(forType: .string) == key {
+            pasteboard.clearContents()
+        }
+        generatedRecoveryKey = nil
+    }
+
+    func dismissVerificationResult() {
+        dismissedVerificationFlow = security.verification?.flow
+    }
+
+    func dismissVerificationBanner() {
+        verificationBannerDismissed = true
+    }
+
+    func clearSecurityError() {
+        securityError = nil
+    }
+
+    private func sendSecurity(_ action: SecurityActionKind, _ call: (UInt64) -> Bool) -> Bool {
+        guard bridge != nil, pendingSecurity.isEmpty else { return false }
+        securityError = nil
+        request &+= 1
+        let ticket = request
+        pendingSecurity[ticket] = action
+        if !call(ticket) {
+            pendingSecurity.removeValue(forKey: ticket)
+            securityError = .securityUnavailable
+            return false
+        }
+        return true
+    }
+
+    private func setPreviewVerification(phase: VerificationPhase, emojis: [VerificationEmoji]) {
+        security = SecurityUpdate(
+            epoch: epoch, ready: security.ready, failed: security.failed,
+            hasIdentity: security.hasIdentity, verified: security.verified,
+            backupExists: security.backupExists, recoveryEnabled: security.recoveryEnabled,
+            devices: security.devices, limited: security.limited,
+            verification: SecurityVerification(
+                flow: "preview-flow", otherUser: "@you:preview.local", isSelf: true,
+                incoming: false, phase: phase, emojis: emojis))
+    }
+
+    private static let previewEmojis: [VerificationEmoji] = [
+        VerificationEmoji(symbol: "🐶", description: "Dog"),
+        VerificationEmoji(symbol: "🚀", description: "Rocket"),
+        VerificationEmoji(symbol: "🌙", description: "Moon"),
+        VerificationEmoji(symbol: "🔑", description: "Key"),
+        VerificationEmoji(symbol: "🌻", description: "Sunflower"),
+        VerificationEmoji(symbol: "🎈", description: "Balloon"),
+        VerificationEmoji(symbol: "🐙", description: "Octopus"),
+    ]
+
     func send(in id: Room.ID) {
         guard let bridge, selection == .room(id), timeline?.status == .ready else { return }
         let draft = draft(for: id)
@@ -285,6 +475,17 @@ final class Workspace {
 
     func finish(_ account: UInt64, _ ticket: UInt64, _ error: BridgeFailure?) {
         guard account == epoch else { return }
+        if let action = pendingSecurity.removeValue(forKey: ticket) {
+            if let error {
+                securityError = error
+            } else {
+                securityError = nil
+                if action == .recover {
+                    recoveryCompletedCount += 1
+                }
+            }
+            return
+        }
         if let (draft, submitted, attachmentID) = pending.removeValue(forKey: ticket) {
             draft.sending = false
             if error == nil {

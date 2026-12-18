@@ -91,6 +91,9 @@ private struct MessageRow: View {
     let workspace: Workspace
     let endsGroup: Bool
     let isDirect: Bool
+    @Environment(\.outgoingBubbleColor) private var outgoingBubbleColor
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     private var startsDay: Bool {
         guard let previous else { return true }
@@ -151,7 +154,9 @@ private struct MessageRow: View {
                                     )
                                     .fill(
                                         message.isMine
-                                            ? Color.outgoingBubble : Color(nsColor: .quaternaryLabelColor)
+                                            ? outgoingBubbleColor.fill(
+                                                for: colorScheme, contrast: colorSchemeContrast)
+                                            : Color(nsColor: .quaternaryLabelColor)
                                     )
                                     .scaleEffect(x: message.isMine ? -1 : 1)
                                 }
@@ -383,6 +388,6 @@ struct DraftBar: View {
 }
 
 extension Color {
-    /// Fill for the current user's message bubbles (#249E5C).
-    static let outgoingBubble = Color(red: 0x24 / 255, green: 0x9E / 255, blue: 0x5C / 255)
+    /// Default fill for the current user's message bubbles (#249E5C).
+    static let outgoingBubble = BubbleColor.green.fill()
 }
