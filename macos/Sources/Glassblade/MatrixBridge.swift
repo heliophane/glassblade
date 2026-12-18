@@ -5,6 +5,8 @@ enum BridgeFailure: String, Decodable, Error {
     case storage, locked, denied, restore, discovery, unsupported, browser, cancelled, timeout, login, logout
     case revoked, queue, favorite, stale, unavailable, attachmentLimit, attachmentUpload, invalidFile,
         invalidImage
+    case securityUnavailable, securitySetup, securityRecovery, securityVerification,
+        securityNoSignedSession
 
     var description: String {
         switch self {
@@ -28,6 +30,16 @@ enum BridgeFailure: String, Decodable, Error {
         case .favorite: "Couldn’t update favorites. Try again."
         case .stale: "The conversation changed. Your draft was kept."
         case .unavailable: "The Matrix service is unavailable. Try again."
+        case .securityUnavailable:
+            "Security information could not be loaded. Check your connection and try again."
+        case .securitySetup:
+            "Secure backup could not be set up. Verify this session before trying again."
+        case .securityRecovery:
+            "Recovery failed. Check your recovery key or passphrase and connection."
+        case .securityVerification:
+            "Verification could not be completed. Try starting again on both devices."
+        case .securityNoSignedSession:
+            "None of your other sessions can approve this one. Use your recovery key instead."
         }
     }
 }
@@ -92,6 +104,89 @@ struct TimelineUpdate: Decodable {
     let limited: Bool
 }
 
+struct SecurityDevice: Identifiable, Decodable, Equatable, Sendable {
+    let id: String
+    let name: String?
+    let verified: Bool
+    let signed: Bool
+    let current: Bool
+
+    var displayName: String {
+        if let name, !name.isEmpty { return name }
+        return id
+    }
+}
+
+struct VerificationEmoji: Decodable, Equatable, Sendable {
+    let symbol: String
+    let description: String
+}
+
+enum VerificationPhase: String, Decodable, Equatable, Sendable {
+    case requested, waiting, emojis, confirmed, done, cancelled
+}
+
+struct SecurityVerification: Decodable, Equatable, Sendable {
+    let flow: String
+    let otherUser: String
+    let isSelf: Bool
+    let incoming: Bool
+    let phase: VerificationPhase
+    let emojis: [VerificationEmoji]
+}
+
+struct SecurityUpdate: Decodable, Equatable, Sendable {
+    let epoch: UInt64
+    let ready: Bool
+    let failed: Bool
+    let hasIdentity: Bool
+    let verified: Bool
+    let backupExists: Bool
+    let recoveryEnabled: Bool
+    let devices: [SecurityDevice]
+    let limited: Bool
+    let verification: SecurityVerification?
+
+    var hasOtherSignedDevice: Bool {
+        devices.contains { !$0.current && $0.signed }
+    }
+
+    var hasIncomingRequest: Bool {
+        verification?.incoming == true && verification?.phase == .requested
+    }
+
+    var verificationInProgress: Bool {
+        guard let verification else { return false }
+        return verification.phase != .done && verification.phase != .cancelled
+    }
+
+    var canSetupBackup: Bool {
+        ready && !backupExists && (!hasIdentity || verified)
+    }
+
+    static func initial(epoch: UInt64) -> SecurityUpdate {
+        SecurityUpdate(
+            epoch: epoch, ready: false, failed: false, hasIdentity: false, verified: false,
+            backupExists: false, recoveryEnabled: false, devices: [], limited: false,
+            verification: nil)
+    }
+
+    static func previewSample() -> SecurityUpdate {
+        SecurityUpdate(
+            epoch: 0, ready: true, failed: false, hasIdentity: true, verified: false,
+            backupExists: true, recoveryEnabled: false,
+            devices: [
+                SecurityDevice(
+                    id: "PREVIEWMAC", name: "MacBook Pro (Preview)", verified: false,
+                    signed: false, current: true),
+                SecurityDevice(
+                    id: "PREVIEWPHONE", name: "iPhone (Preview)", verified: true, signed: true,
+                    current: false),
+            ],
+            limited: false, verification: nil)
+    }
+}
+
 enum MatrixProfile: UInt8 {
     case glassblade = 0
     case passwordFixture, ssoFixture, oauthFixture
@@ -116,9 +211,11 @@ enum BridgeEvent: Decodable {
     case signedIn(UInt64, String)
     case rooms(RoomListUpdate)
     case timeline(TimelineUpdate)
+    case security(SecurityUpdate)
+    case recoveryKey(UInt64, UInt64, String)
     case result(UInt64, UInt64, BridgeFailure?)
 
-    private enum Keys: CodingKey { case kind, epoch, server, user, request, error, url }
+    private enum Keys: CodingKey { case kind, epoch, server, user, request, error, url, key }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: Keys.self)
@@ -133,6 +230,12 @@ enum BridgeEvent: Decodable {
                 try values.decode(String.self, forKey: .user))
         case "rooms": self = .rooms(try RoomListUpdate(from: decoder))
         case "timeline": self = .timeline(try TimelineUpdate(from: decoder))
+        case "security": self = .security(try SecurityUpdate(from: decoder))
+        case "recoveryKey":
+            self = .recoveryKey(
+                try values.decode(UInt64.self, forKey: .epoch),
+                try values.decode(UInt64.self, forKey: .request),
+                try values.decode(String.self, forKey: .key))
         case "result":
             self = .result(
                 try values.decode(UInt64.self, forKey: .epoch),
@@ -232,6 +335,38 @@ final class MatrixBridge: @unchecked Sendable {
 
     func favorite(_ epoch: UInt64, _ request: UInt64, _ room: String, _ value: Bool) -> Bool {
         gb_favorite(pointer, epoch, request, room, value)
+    }
+
+    func refreshSecurity(_ epoch: UInt64, _ request: UInt64) -> Bool {
+        gb_security_refresh(pointer, epoch, request)
+    }
+
+    func verifySelf(_ epoch: UInt64, _ request: UInt64) -> Bool {
+        gb_security_verify_self(pointer, epoch, request)
+    }
+
+    func verifyDevice(_ epoch: UInt64, _ request: UInt64, _ device: String) -> Bool {
+        !device.utf8.contains(0) && gb_security_verify_device(pointer, epoch, request, device)
+    }
+
+    func acceptVerification(_ epoch: UInt64, _ request: UInt64) -> Bool {
+        gb_security_accept(pointer, epoch, request)
+    }
+
+    func confirmVerification(_ epoch: UInt64, _ request: UInt64) -> Bool {
+        gb_security_confirm(pointer, epoch, request)
+    }
+
+    func cancelVerification(_ epoch: UInt64, _ request: UInt64, mismatch: Bool) -> Bool {
+        gb_security_cancel(pointer, epoch, request, mismatch)
+    }
+
+    func recoverSecurity(_ epoch: UInt64, _ request: UInt64, _ key: String) -> Bool {
+        !key.utf8.contains(0) && gb_security_recover(pointer, epoch, request, key)
+    }
+
+    func setupBackup(_ epoch: UInt64, _ request: UInt64) -> Bool {
+        gb_security_setup_backup(pointer, epoch, request)
     }
 
     func logout(_ epoch: UInt64) -> Bool { gb_logout(pointer, epoch) }

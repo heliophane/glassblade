@@ -14,13 +14,15 @@ struct GlassbladeApp: App {
     @ViewState private var session = MatrixSession(preview: CommandLine.arguments.contains("--preview"))
 
     @ViewState private var searchRequest = false
+    @ViewState private var preferences = AppPreferences()
 
     var body: some Scene {
         Window("Glassblade", id: "conversations") {
             Group {
                 if let workspace = session.workspace {
                     ConversationWindow(
-                        workspace: workspace, searchRequest: searchRequest, logout: session.logout
+                        workspace: workspace, preferences: preferences, searchRequest: searchRequest,
+                        logout: session.logout
                     )
                     .id(workspace.epoch)
                     .disabled(session.busy)
@@ -29,6 +31,7 @@ struct GlassbladeApp: App {
                     SignIn(session: session)
                 }
             }
+            .environment(\.outgoingBubbleColor, preferences.outgoingBubbleColor)
             .frame(minWidth: 680, minHeight: 440)
             .task { session.start() }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) {
@@ -45,47 +48,71 @@ struct GlassbladeApp: App {
                     .disabled(session.workspace == nil)
             }
         }
+
+        Settings {
+            SettingsView(session: session, preferences: preferences)
+        }
     }
 }
 
 private struct ConversationWindow: View {
     @Bindable var workspace: Workspace
+    @Bindable var preferences: AppPreferences
     let searchRequest: Bool
     let logout: () -> Void
+    @Environment(\.openSettings) private var openSettings
     @ViewState private var columns = NavigationSplitViewVisibility.all
     @FocusState private var searching: Bool
     @ViewState private var showsInfo = false
 
+    private func showSettings(_ tab: SettingsTab? = nil) {
+        if let tab { preferences.selectedSettingsTab = tab }
+        openSettings()
+    }
+
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar(workspace: workspace, logout: logout)
+            Sidebar(workspace: workspace, logout: logout, openSettings: showSettings)
                 .navigationTitle("Glassblade")
                 .navigationSubtitle(workspace.isLive ? workspace.sync.title : "Offline Preview")
                 .navigationSplitViewColumnWidth(min: 278, ideal: 304, max: 390)
         } detail: {
-            Group {
-                if workspace.selection == .newMessage {
-                    NewMessage(workspace: workspace)
-                } else if let room = workspace.selectedRoom {
-                    VStack(spacing: 0) {
-                        RoomHeader(room: room, workspace: workspace, showsInfo: $showsInfo)
-                        Divider()
-                        Conversation(room: room, draft: workspace.draft(for: room.id), workspace: workspace)
-                            .id(room.id)
+            VStack(spacing: 0) {
+                if workspace.showsVerificationBanner {
+                    VerificationBanner(workspace: workspace) {
+                        showSettings(.encryption)
                     }
-                    .inspector(isPresented: $showsInfo) { ConversationInfo(room: room) }
-                } else if workspace.isLive && workspace.rooms.isEmpty {
-                    if workspace.sync == .connecting || workspace.sync == .syncing {
-                        ProgressView(workspace.sync.title)
+                    Divider()
+                }
+                Group {
+                    if workspace.selection == .newMessage {
+                        NewMessage(workspace: workspace)
+                    } else if let room = workspace.selectedRoom {
+                        VStack(spacing: 0) {
+                            RoomHeader(room: room, workspace: workspace, showsInfo: $showsInfo)
+                            Divider()
+                            Conversation(
+                                room: room, draft: workspace.draft(for: room.id),
+                                workspace: workspace
+                            )
+                            .id(room.id)
+                        }
+                        .inspector(isPresented: $showsInfo) { ConversationInfo(room: room) }
+                    } else if workspace.isLive && workspace.rooms.isEmpty {
+                        if workspace.sync == .connecting || workspace.sync == .syncing {
+                            ProgressView(workspace.sync.title)
+                        } else {
+                            ContentUnavailableView(
+                                workspace.sync == .connected
+                                    ? "No Joined Conversations" : workspace.sync.title,
+                                systemImage: "bubble.left.and.bubble.right")
+                        }
                     } else {
                         ContentUnavailableView(
-                            workspace.sync == .connected ? "No Joined Conversations" : workspace.sync.title,
-                            systemImage: "bubble.left.and.bubble.right")
+                            "Select a Conversation", systemImage: "bubble.left.and.bubble.right")
                     }
-                } else {
-                    ContentUnavailableView(
-                        "Select a Conversation", systemImage: "bubble.left.and.bubble.right")
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(minWidth: 370, maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -147,5 +174,42 @@ private struct RoomHeader: View {
         .buttonStyle(.plain)
         .labelStyle(.titleAndIcon)
         .padding(.horizontal, 16).frame(height: 48)
+    }
+}
+
+private struct VerificationBanner: View {
+    let workspace: Workspace
+    let review: () -> Void
+
+    var body: some View {
+        let incoming = workspace.security.hasIncomingRequest
+        HStack(spacing: 8) {
+            Image(systemName: "lock.shield")
+                .foregroundStyle(incoming ? Color.accentColor : Color.orange)
+            Text(
+                incoming
+                    ? "Another device wants to verify with you."
+                    : "Verify this session to read your encrypted message history."
+            )
+            .font(.callout)
+            .lineLimit(1)
+            Spacer(minLength: 8)
+            Button(incoming ? "Review…" : "Verify…", action: review)
+                .controlSize(.small)
+            if !incoming {
+                Button {
+                    workspace.dismissVerificationBanner()
+                } label: {
+                    Label("Dismiss", systemImage: "xmark")
+                        .labelStyle(.iconOnly)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help("Dismiss until next launch")
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.bar)
     }
 }

@@ -15,6 +15,7 @@ extension ConversationFilter {
 struct Sidebar: View {
     @Bindable var workspace: Workspace
     let logout: () -> Void
+    let openSettings: (SettingsTab?) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
@@ -43,8 +44,19 @@ struct Sidebar: View {
                     }
                 }
                 Spacer()
+                Button {
+                    openSettings(nil)
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                        .labelStyle(.iconOnly).font(.title3)
+                        .frame(width: 36, height: 36)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .help("Settings (⌘,)")
+                .accessibilityLabel("Settings")
             }
-            .padding(.top, 8)
+            .padding(.vertical, 8)
             .frame(width: 54)
             .background(.primary.opacity(0.045))
             Divider()
@@ -61,7 +73,7 @@ struct Sidebar: View {
                 if workspace.isLive {
                     Divider()
                     if workspace.limited { Text("Showing the first 2,048 conversations").font(.caption) }
-                    AccountMenu(workspace: workspace, logout: logout)
+                    AccountMenu(workspace: workspace, logout: logout, openSettings: openSettings)
                 }
             }
         }

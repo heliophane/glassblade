@@ -1,12 +1,24 @@
 use crate::events::{Event, Failure, LoginOptions};
 use futures_util::{StreamExt, stream::BoxStream};
-use std::sync::Arc;
+use std::{future::Future, pin::Pin, sync::Arc};
 use tokio::sync::{mpsc, watch};
 use twayblade_core::{
     auth::{Account, BrowserMethod, Profile, SessionState},
     conversation::{Conversation, ConversationSnapshot},
+    security::Security,
 };
 use zeroize::Zeroizing;
+
+pub enum SecurityCommand {
+    Refresh,
+    VerifySelf,
+    VerifyDevice(String),
+    Accept,
+    Confirm,
+    Cancel(bool),
+    Recover(Zeroizing<String>),
+    SetupBackup,
+}
 
 pub enum Command {
     Discover(String),
@@ -27,6 +39,11 @@ pub enum Command {
         room: String,
         value: bool,
     },
+    Security {
+        epoch: u64,
+        request: u64,
+        action: SecurityCommand,
+    },
     Logout(u64),
 }
 
@@ -43,6 +60,7 @@ pub struct Engine {
     pub ordered: mpsc::Sender<Event>,
     pub rooms: watch::Sender<Option<Arc<Event>>>,
     pub timeline: watch::Sender<Option<Arc<Event>>>,
+    pub security: watch::Sender<Option<Arc<Event>>>,
 }
 
 fn profile(fixture: u8) -> Result<Profile, Failure> {
@@ -146,6 +164,7 @@ impl Engine {
                 self.connected(active, epoch).await?;
                 self.rooms.send_replace(None);
                 self.timeline.send_replace(None);
+                self.security.send_replace(None);
             }
             self.post(Event::SignedOut).await;
             let mut server = None;
@@ -228,6 +247,14 @@ impl Engine {
         let mut current: Option<Conversation> = None;
         let mut previews = futures_util::stream::FuturesUnordered::new();
         let mut uploads = futures_util::stream::FuturesUnordered::new();
+        let security = Security::new(&account);
+        let mut security_updates = security.subscribe();
+        let initial = security_updates.borrow_and_update().clone();
+        self.security
+            .send_replace(Some(Arc::new(Event::security(epoch, initial, &user))));
+        let mut security_ops: futures_util::stream::FuturesUnordered<
+            Pin<Box<dyn Future<Output = Event> + Send>>,
+        > = futures_util::stream::FuturesUnordered::new();
         let mut selected = Selection::default();
         loop {
             tokio::select! {
@@ -250,6 +277,12 @@ impl Engine {
                 }
                 Some(()) = previews.next(), if !previews.is_empty() => (),
                 Some(result) = uploads.next(), if !uploads.is_empty() => self.post(result).await,
+                Some(result) = security_ops.next(), if !security_ops.is_empty() => self.post(result).await,
+                Ok(()) = security_updates.changed() => {
+                    let snapshot = security_updates.borrow_and_update().clone();
+                    self.security
+                        .send_replace(Some(Arc::new(Event::security(epoch, snapshot, &user))));
+                }
                 Some(command) = self.commands.recv() => match command {
                     Command::Preview(fetch) => {
                         if let Some(conversation) = &current
@@ -288,6 +321,67 @@ impl Engine {
                     Command::Favorite { epoch: id, request, room, value } if id == epoch => {
                         let error = account.set_favourite(&room, value).await.err().map(|_| Failure::Favorite);
                         self.post(Event::Result { epoch, request, error }).await;
+                    }
+                    Command::Security { epoch: id, request, action } => {
+                        if id != epoch || *session.borrow() != SessionState::Active {
+                            self.post(Event::Result { epoch: id, request, error: Some(Failure::Stale) }).await;
+                        } else if security_ops.len() >= 4 {
+                            self.post(Event::Result {
+                                epoch: id,
+                                request,
+                                error: Some(Failure::SecurityUnavailable),
+                            })
+                            .await;
+                        } else {
+                            let svc = security.clone();
+                            security_ops.push(Box::pin(async move {
+                                match action {
+                                    SecurityCommand::Refresh => Event::Result {
+                                        epoch: id,
+                                        request,
+                                        error: svc.refresh().await.err().map(Into::into),
+                                    },
+                                    SecurityCommand::VerifySelf => Event::Result {
+                                        epoch: id,
+                                        request,
+                                        error: svc.request_self_verification().await.err().map(Into::into),
+                                    },
+                                    SecurityCommand::VerifyDevice(device) => Event::Result {
+                                        epoch: id,
+                                        request,
+                                        error: svc.request_verification(device).await.err().map(Into::into),
+                                    },
+                                    SecurityCommand::Accept => Event::Result {
+                                        epoch: id,
+                                        request,
+                                        error: svc.accept_verification().await.err().map(Into::into),
+                                    },
+                                    SecurityCommand::Confirm => Event::Result {
+                                        epoch: id,
+                                        request,
+                                        error: svc.confirm_verification().await.err().map(Into::into),
+                                    },
+                                    SecurityCommand::Cancel(mismatch) => Event::Result {
+                                        epoch: id,
+                                        request,
+                                        error: svc.cancel_verification(mismatch).await.err().map(Into::into),
+                                    },
+                                    SecurityCommand::Recover(key) => Event::Result {
+                                        epoch: id,
+                                        request,
+                                        error: svc.recover(key).await.err().map(Into::into),
+                                    },
+                                    SecurityCommand::SetupBackup => match svc.setup_backup().await {
+                                        Ok(key) => Event::RecoveryKey { epoch: id, request, key },
+                                        Err(error) => Event::Result {
+                                            epoch: id,
+                                            request,
+                                            error: Some(error.into()),
+                                        },
+                                    },
+                                }
+                            }));
+                        }
                     }
                     _ => {}
                 },

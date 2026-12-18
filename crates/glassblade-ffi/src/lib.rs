@@ -4,7 +4,7 @@ mod engine;
 mod events;
 mod images;
 
-use engine::{Command, Engine, Selection};
+use engine::{Command, Engine, SecurityCommand, Selection};
 use events::Event;
 use std::{
     ffi::{CStr, CString, c_char},
@@ -22,6 +22,7 @@ struct Updates {
     ordered: mpsc::Receiver<Event>,
     rooms: watch::Receiver<Option<Arc<Event>>>,
     timeline: watch::Receiver<Option<Arc<Event>>>,
+    security: watch::Receiver<Option<Arc<Event>>>,
 }
 
 impl Updates {
@@ -36,6 +37,9 @@ impl Updates {
                 }
                 Ok(()) = self.timeline.changed() => {
                     if let Some(event) = self.timeline.borrow_and_update().clone() { return Some(event); }
+                }
+                Ok(()) = self.security.changed() => {
+                    if let Some(event) = self.security.borrow_and_update().clone() { return Some(event); }
                 }
             }
         }
@@ -67,12 +71,14 @@ pub extern "C" fn gb_open(fixture: u8) -> *mut Bridge {
     let (ordered, replies) = mpsc::channel(16);
     let (rooms, room_updates) = watch::channel(None);
     let (timeline, timeline_updates) = watch::channel(None);
+    let (security, security_updates) = watch::channel(None);
     let engine = Engine {
         commands: receiver,
         selection: selected,
         ordered,
         rooms,
         timeline,
+        security,
     };
     runtime.spawn(async move {
         tokio::select! {
@@ -91,6 +97,7 @@ pub extern "C" fn gb_open(fixture: u8) -> *mut Bridge {
             ordered: replies,
             rooms: room_updates,
             timeline: timeline_updates,
+            security: security_updates,
         }),
     }))
 }
@@ -233,6 +240,133 @@ pub unsafe extern "C" fn gb_favorite(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn gb_security_refresh(bridge: &Bridge, epoch: u64, request: u64) -> bool {
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::Refresh,
+        })
+        .is_ok()
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn gb_security_verify_self(bridge: &Bridge, epoch: u64, request: u64) -> bool {
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::VerifySelf,
+        })
+        .is_ok()
+}
+
+/// # Safety
+/// Device must be a borrowed NUL-terminated UTF-8 string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn gb_security_verify_device(
+    bridge: &Bridge,
+    epoch: u64,
+    request: u64,
+    device: *const c_char,
+) -> bool {
+    let Some(device) = (unsafe { copy(device, 256) }) else {
+        return false;
+    };
+    if device.trim().is_empty() {
+        return false;
+    }
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::VerifyDevice(device),
+        })
+        .is_ok()
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn gb_security_accept(bridge: &Bridge, epoch: u64, request: u64) -> bool {
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::Accept,
+        })
+        .is_ok()
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn gb_security_confirm(bridge: &Bridge, epoch: u64, request: u64) -> bool {
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::Confirm,
+        })
+        .is_ok()
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn gb_security_cancel(
+    bridge: &Bridge,
+    epoch: u64,
+    request: u64,
+    mismatch: bool,
+) -> bool {
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::Cancel(mismatch),
+        })
+        .is_ok()
+}
+
+/// # Safety
+/// Key must be a borrowed NUL-terminated UTF-8 string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn gb_security_recover(
+    bridge: &Bridge,
+    epoch: u64,
+    request: u64,
+    key: *const c_char,
+) -> bool {
+    let Some(key) = (unsafe { copy(key, 1024) }).map(Zeroizing::new) else {
+        return false;
+    };
+    if key.trim().is_empty() {
+        return false;
+    }
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::Recover(key),
+        })
+        .is_ok()
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn gb_security_setup_backup(bridge: &Bridge, epoch: u64, request: u64) -> bool {
+    bridge
+        .commands
+        .try_send(Command::Security {
+            epoch,
+            request,
+            action: SecurityCommand::SetupBackup,
+        })
+        .is_ok()
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn gb_logout(bridge: &Bridge, epoch: u64) -> bool {
     bridge.commands.try_send(Command::Logout(epoch)).is_ok()
 }
@@ -287,10 +421,12 @@ mod tests {
         let (ordered, replies) = mpsc::channel(2);
         let (rooms, room_updates) = watch::channel(None);
         let (_timeline, timeline_updates) = watch::channel(None);
+        let (security, security_updates) = watch::channel(None);
         let mut updates = Updates {
             ordered: replies,
             rooms: room_updates,
             timeline: timeline_updates,
+            security: security_updates,
         };
         for epoch in 1..=5 {
             rooms.send_replace(Some(Arc::new(Event::Rooms {
@@ -299,6 +435,11 @@ mod tests {
                 rooms: vec![],
                 limited: false,
             })));
+            security.send_replace(Some(Arc::new(Event::security(
+                epoch,
+                Default::default(),
+                "@alice:example.org",
+            ))));
         }
         ordered.send(Event::SignedOut).await.unwrap();
         ordered
@@ -320,8 +461,26 @@ mod tests {
             updates.next().await.as_deref(),
             Some(Event::Rooms { epoch: 5, .. })
         ));
+        assert!(matches!(
+            updates.next().await.as_deref(),
+            Some(Event::Security { epoch: 5, .. })
+        ));
         drop(ordered);
         assert!(updates.next().await.is_none());
+    }
+
+    #[test]
+    fn rejects_invalid_security_inputs() {
+        let bridge = gb_open(255);
+        assert!(!bridge.is_null());
+        // SAFETY: Valid handle and static/null test pointers, freed once below.
+        unsafe {
+            assert!(!gb_security_verify_device(&*bridge, 1, 1, ptr::null()));
+            assert!(!gb_security_verify_device(&*bridge, 1, 1, c"   ".as_ptr()));
+            assert!(!gb_security_recover(&*bridge, 1, 1, ptr::null()));
+            assert!(!gb_security_recover(&*bridge, 1, 1, c" \t ".as_ptr()));
+            gb_free(bridge);
+        }
     }
 
     #[test]
